@@ -248,6 +248,60 @@ input[type=search] { font: inherit; font-size: 16px; width: 100%; min-height: 48
 mark { background: color-mix(in srgb, var(--accent) 28%, transparent); color: var(--ink); border-radius: 3px; }
 #syncStatus { font-size: 14px; font-weight: 600; }
 .ract .primary:disabled { opacity: .5; cursor: default; }
+/* Jarvis */
+.tabbar { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.tabbar button { font-size: 10px; min-width: 0; padding-inline: 0; }
+.jquick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.jquick button { min-height: 56px; padding: 6px 4px; font-size: 13px; line-height: 1.25; }
+#jLog { display: flex; flex-direction: column; gap: 8px; }
+.bub { max-width: 92%; padding: 10px 12px; border-radius: 14px; font-size: 15px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; scroll-margin-top: 12px; }
+.bub.me { align-self: flex-end; background: color-mix(in srgb, var(--accent) 16%, var(--surface)); }
+.bub.ai { align-self: flex-start; border: 1px solid var(--line); }
+#jInput, #jProfile { font-family: var(--font-body); font-size: 16px; min-height: 84px; border-radius: 12px; }
+#jProfile { min-height: 160px; }
+input[type=password] { font: inherit; font-size: 16px; width: 100%; min-width: 0; min-height: 44px; padding: 7px 9px; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+.keyrow { display: flex; gap: 8px; }
+.keyrow button { flex: none; }
+button:disabled { opacity: .5; }
+/* Quick thoughts and favorites */
+#noteSeg button { padding-inline: 2px; font-size: 12px; }
+.quick { display: flex; gap: 8px; align-items: stretch; }
+#pText { flex: 1; min-height: 56px; font-family: var(--font-body); font-size: 16px; border-radius: 12px; resize: none; }
+.quick button { flex: none; }
+#pMsg:empty { display: none; }
+.cards { display: flex; flex-direction: column; gap: 8px; }
+.pin { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 6px 12px 12px; }
+.pinhead { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: var(--ink-soft); }
+.pin .star { border: 0; background: transparent; font-size: 22px; min-width: 44px; padding: 0; }
+.pin .star[aria-pressed="true"] { background: transparent; }
+.pin p { margin: 0; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
+.pinact { display: flex; justify-content: flex-end; margin-top: 8px; }
+#dStar[aria-pressed="true"], #vStar[aria-pressed="true"] { background: color-mix(in srgb, #d4a017 18%, var(--surface)); border-color: #d4a017; color: var(--ink); }
+/* Mindset: six tabs and per-tab chat */
+#mindSeg { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+#mindSeg button { font-size: 12px; padding-inline: 2px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.mhead { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.mhead h2 { min-width: 0; overflow-wrap: anywhere; }
+.mhead button { flex: none; font-size: 12px; min-height: 36px; padding: 4px 10px; }
+#aLog { display: flex; flex-direction: column; gap: 8px; max-height: 60vh; overflow-y: auto; }
+#aLog:empty { display: none; }
+#aLog .bub { flex: none; }
+.savetab { align-self: flex-start; flex: none; font-size: 13px; }
+#aInput { font-family: var(--font-body); font-size: 16px; min-height: 84px; border-radius: 12px; }
+/* Categories, filter and extra notes */
+#noteSeg { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+#noteSeg button { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.quick { flex-direction: column; }
+#pText { flex: none; width: 100%; }
+.quickrow { display: flex; gap: 8px; }
+.quickrow select { flex: 1; min-width: 0; }
+.quickrow button { min-width: 88px; }
+.mhead h2 { flex: 1; }
+.mhead .star { border: 0; background: transparent; font-size: 22px; min-width: 44px; min-height: 44px; padding: 0; }
+.mhead .star[aria-pressed="true"] { background: transparent; }
+#xStar[aria-pressed="true"] { background: color-mix(in srgb, #d4a017 18%, var(--surface)); border-color: #d4a017; color: var(--ink); }
+/* Reply actions */
+.saverow { display: flex; flex-wrap: wrap; gap: 6px; }
 </style>
 </head>
 <body>
@@ -280,8 +334,17 @@ mark { background: color-mix(in srgb, var(--accent) 28%, transparent); color: va
       <button type="button" class="primary" id="btnSignIn" disabled>Sign in with Google</button>
       <button type="button" id="btnSignOut" hidden>Sign out</button>
     </div>
+    <h2 id="jarvisSetup">Jarvis Coach Setup</h2>
+    <label for="jKey">Gemini API key</label>
+    <div class="keyrow"><input type="password" id="jKey" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste your key"><button type="button" id="jShow" aria-pressed="false">Show</button></div>
+    <label for="jProfile">My Life &amp; Situation</label>
+    <textarea id="jProfile" placeholder="Background, goals, daily schedule, weaknesses, how you want to be coached"></textarea>
+    <label for="jModel">Model (leave empty for gemini-3.8-flash)</label>
+    <input type="text" id="jModel" autocapitalize="off" spellcheck="false" placeholder="gemini-3.8-flash">
+    <p class="hint">Saved on this device and, when signed in, in your private cloud document. Messages to Jarvis send your profile, habits and notes to Google. On Gemini's free tier, Google may use them to improve its products.</p>
+    <div class="msg" id="kMsg" role="status"></div>
     <h2>Backup and restore</h2>
-    <p class="hint">Copy the text below and keep it somewhere safe. It includes your habits, check marks, notes, mindset text, intention and daily reading. To restore, paste it into the right box.</p>
+    <p class="hint">Copy the text below and keep it somewhere safe. It includes your habits, check marks, notes, quick thoughts, favorites, mindset text and chats, intention, daily reading and Jarvis profile (not your API key). To restore, paste it into the right box.</p>
     <div class="bk">
       <div style="display:flex;flex-direction:column;gap:8px;min-width:0">
         <label for="exportBox">Your data</label>
@@ -308,7 +371,12 @@ mark { background: color-mix(in srgb, var(--accent) 28%, transparent); color: va
     <input type="search" id="nSearch" placeholder="Search notes..." aria-label="Search notes" autocomplete="off">
     <div class="nlist" id="sResults" hidden></div>
     <div class="view" id="noteBody">
-    <div class="seg" id="noteSeg" role="group" aria-label="Note type"><button type="button" data-v="daily" aria-pressed="true">Daily note</button><button type="button" data-v="vision" aria-pressed="false">Vision note</button></div>
+    <div class="quick">
+      <textarea id="pText" rows="2" maxlength="500" aria-label="Quick thought" placeholder="Quick thought, rule or brain hack..."></textarea>
+      <div class="quickrow"><select id="pCat" aria-label="Category"><option value="general">General</option><option value="aff">Affirmation</option><option value="grat">Gratitude</option><option value="vis">Visualization</option><option value="hack">Brain Hack</option><option value="interp">Interpretation</option></select><button type="button" class="primary" id="pSave">Pin</button></div>
+    </div>
+    <div class="msg" id="pMsg" role="status"></div>
+    <div class="seg" id="noteSeg" role="group" aria-label="Note type"><button type="button" data-v="daily" aria-pressed="true">Daily note</button><button type="button" data-v="vision" aria-pressed="false">Vision note</button><button type="button" data-v="extra1" aria-pressed="false">Extra 1</button><button type="button" data-v="extra2" aria-pressed="false">Extra 2</button><button type="button" data-v="pins" aria-pressed="false">Pins</button><button type="button" data-v="fav" aria-pressed="false">Favorites ⭐</button></div>
     <section class="panel" id="dailyBox">
       <div class="stepper">
         <button type="button" id="dPrev" aria-label="Previous day">‹</button>
@@ -318,6 +386,7 @@ mark { background: color-mix(in srgb, var(--accent) 28%, transparent); color: va
       </div>
       <textarea class="note" id="dText" aria-label="Daily note" placeholder="What matters today?"></textarea>
       <div class="msg" id="dMsg" role="status"></div>
+      <button type="button" id="dStar">☆ Add to Favorites</button>
       <span class="lab" id="dListLab">Saved daily notes</span>
       <div class="nlist" id="dList"></div>
     </section>
@@ -330,17 +399,55 @@ mark { background: color-mix(in srgb, var(--accent) 28%, transparent); color: va
       </div>
       <textarea class="note" id="vText" aria-label="Vision note"></textarea>
       <div class="msg" id="vMsg" role="status"></div>
+      <button type="button" id="vStar">☆ Add to Favorites</button>
     </section>
+    <section class="panel" id="extraBox" hidden>
+      <div class="mhead"><h2 id="eTitle"></h2><button type="button" id="eBtn">Edit Title</button></div>
+      <div class="keyrow" id="eEdit" hidden><input type="text" id="eInput" maxlength="30" aria-label="Title for this note tab"><button type="button" class="primary" id="eSave">Save</button></div>
+      <textarea class="note" id="eText" placeholder="Write anything here"></textarea>
+      <div class="msg" id="eMsg" role="status"></div>
+      <button type="button" id="xStar">☆ Add to Favorites</button>
+    </section>
+    <div class="cards" id="pList" hidden></div>
+    <div class="view" id="favBox" hidden>
+      <select id="fFilter" aria-label="Filter favorites"><option value="all">All Note Favorites</option><option value="daily">Daily Notes</option><option value="vision">Vision &amp; Extra Notes</option><option value="pins">Quick Pins</option></select>
+      <div class="cards" id="fList"></div>
+    </div>
   </div>
     </div>
 
-  <div class="view" id="mindView" hidden>
-    <div class="seg" id="mindSeg" role="group" aria-label="Mindset section"><button type="button" data-v="aff" aria-pressed="true">Affirmations</button><button type="button" data-v="grat" aria-pressed="false">Gratitude</button><button type="button" data-v="vis" aria-pressed="false">Visualization</button></div>
+  <div class="view" id="jarvisView" hidden>
+    <div class="jquick" id="jQuick">
+      <button type="button" data-q="Morning Briefing">Morning Briefing</button>
+      <button type="button" data-q="Evening Review">Evening Review</button>
+      <button type="button" data-q="I'm Feeling Stuck">I'm Feeling Stuck</button>
+    </div>
     <section class="panel">
-      <h2 id="mTitle"></h2>
+      <h2>Jarvis</h2>
+      <div id="jNoKey"><p class="hint">Add your Gemini API key and a few lines about your life to start.</p><button type="button" id="jSetup">Set up Jarvis</button></div>
+      <div id="jLog" aria-live="polite"></div>
+      <div class="msg" id="jMsg" role="status"></div>
+      <textarea id="jInput" rows="3" aria-label="Message to Jarvis" placeholder="Ask Jarvis..."></textarea>
+      <div class="ract">
+        <button type="button" class="primary" id="jSend">Send</button>
+        <button type="button" id="jListen" aria-pressed="false" hidden>🔊 Listen</button>
+        <button type="button" id="jClear" hidden>Clear</button>
+      </div>
+    </section>
+  </div>
+
+  <div class="view" id="mindView" hidden>
+    <div class="seg" id="mindSeg" role="group" aria-label="Mindset section"><button type="button" data-v="aff" aria-pressed="true">Affirmations</button><button type="button" data-v="grat" aria-pressed="false">Gratitude</button><button type="button" data-v="vis" aria-pressed="false">Visualization</button><button type="button" data-v="hack" aria-pressed="false">Brain Hacks</button><button type="button" data-v="interp" aria-pressed="false">Interpretation</button><button type="button" data-v="life" aria-pressed="false">Life Lessons</button><button type="button" data-v="mistake" aria-pressed="false">My Mistakes</button><button type="button" data-v="extra" aria-pressed="false">Extra</button><button type="button" data-v="fav" aria-pressed="false">Favorites ⭐</button></div>
+    <div class="view" id="mFavBox" hidden>
+      <select id="mFilter" aria-label="Filter Mindset favorites"><option value="all">All Mindset Favorites</option><option value="aff">Affirmations</option><option value="grat">Gratitude</option><option value="vis">Visualization</option><option value="hack">Brain Hacks</option><option value="interp">Interpretation</option><option value="life">Life Lessons</option><option value="mistake">My Mistakes</option><option value="extra">Extra</option></select>
+      <div class="cards" id="mFavList"></div>
+    </div>
+    <section class="panel" id="mPanel">
+      <div class="mhead"><h2 id="mTitle"></h2><button type="button" class="star" id="mStar" aria-pressed="false">☆</button><button type="button" id="xBtn" hidden>Edit Title</button></div>
+      <div class="keyrow" id="xEdit" hidden><input type="text" id="xInput" maxlength="30" aria-label="Title for this tab"><button type="button" class="primary" id="xSave">Save</button></div>
       <p class="mtext" id="mRead"></p>
       <textarea class="note" id="mText" hidden></textarea>
-      <p class="hint" id="mHint" hidden>Saves as you type. Clear the box to get the starter text back.</p>
+      <p class="hint" id="mHint" hidden>Saves as you type. Clearing the box removes your text (the first three tabs then show their starter text).</p>
       <div class="ract">
         <button type="button" id="mEdit">✏️ Edit</button>
         <button type="button" id="mListen" aria-pressed="false">🔊 Listen</button>
@@ -368,6 +475,16 @@ mark { background: color-mix(in srgb, var(--accent) 28%, transparent); color: va
     </div>
     <div class="msg" id="rMsg" role="status"></div>
   </section>
+    <section class="panel" id="aiPanel">
+      <h2 id="aTitle">Ask Jarvis</h2>
+      <div id="aLog" aria-live="polite"></div>
+      <div class="msg" id="aMsg" role="status"></div>
+      <textarea id="aInput" rows="3" aria-label="Question for Jarvis" placeholder="Research or ask about this section..."></textarea>
+      <div class="ract">
+        <button type="button" class="primary" id="aSend">Ask Jarvis</button>
+        <button type="button" id="aClear" hidden>Clear chat</button>
+      </div>
+    </section>
   </div>
 
 </div>
@@ -376,6 +493,7 @@ mark { background: color-mix(in srgb, var(--accent) 28%, transparent); color: va
   <button type="button" id="btnHome" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg><span>Today</span></button>
   <button type="button" id="btnSheet"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 10h18M9 10v11M15 10v11M8 2v4M16 2v4"/></svg><span>Sheet</span></button>
   <button type="button" id="btnNotes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h7"/></svg><span>Notes</span></button>
+  <button type="button" id="btnJarvis"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="8" width="16" height="11" rx="3"/><path d="M12 8V4M9 13h.01M15 13h.01"/></svg><span>Jarvis</span></button>
   <button type="button" id="btnMind"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 16v5M16.500 18.500h5"/></svg><span>Mindset</span></button>
   <button type="button" id="btnEdit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></svg><span>Habits</span></button>
   <button type="button" id="btnBackup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 9l5-5 5 5M5 15v5h14v-5"/></svg><span>Backup</span></button>
@@ -556,7 +674,7 @@ mSel.addEventListener('change', function () { S.month = +mSel.value; save(); ren
 document.getElementById('year').addEventListener('change', function (e) {
   var v = Math.round(+e.target.value); if (v >= 1970 && v <= 2100) { S.year = v; save(); render(); } else e.target.value = S.year;
 });
-var TABS = { btnHome: 'homeView', btnSheet: 'sheet', btnNotes: 'notesView', btnMind: 'mindView', btnEdit: 'editPanel', btnBackup: 'backupPanel' };
+var TABS = { btnHome: 'homeView', btnSheet: 'sheet', btnNotes: 'notesView', btnJarvis: 'jarvisView', btnMind: 'mindView', btnEdit: 'editPanel', btnBackup: 'backupPanel' };
 var tab = 'btnHome';
 function showTab(id) {
   tab = id; stopSpeech();
@@ -568,9 +686,11 @@ function showTab(id) {
   render();
   window.scrollTo(0, 0);
   if (id === 'btnEdit') renderEdit();
-  if (id === 'btnNotes') { clearSearch(); noteDate = todayKey(); visionDate = new Date(); visionDate.setDate(1); showDaily(); showVision(); }
+  if (id === 'btnNotes') { clearSearch(); noteDate = todayKey(); visionDate = new Date(); visionDate.setDate(1); showDaily(); showVision(); showExtra(); renderPins(); renderFavs(); }
   if (id === 'btnMind') showMind(false);
-  if (id === 'btnBackup') document.getElementById('exportBox').value = JSON.stringify(S);
+  if (id === 'btnJarvis') renderChat();
+  if (id === 'btnBackup') showSetup();
+  if (id === 'btnBackup') document.getElementById('exportBox').value = exportData();
   if (id === 'btnSheet') {
     var box = document.getElementById('gridscroll'), th = box.querySelector('th.today'), first = box.querySelector('th.sticky');
     if (th && first) box.scrollLeft += th.getBoundingClientRect().left - box.getBoundingClientRect().left - first.offsetWidth - 40;
@@ -617,7 +737,7 @@ er.addEventListener('click', function (e) {
 });
 document.getElementById('btnCopy').addEventListener('click', function () {
   var box = document.getElementById('exportBox'), msg = document.getElementById('copyMsg');
-  box.value = JSON.stringify(S);
+  box.value = exportData();
   var fallback = function () { box.focus(); box.select(); msg.textContent = 'Text selected. Press copy on your keyboard.'; };
   try { navigator.clipboard.writeText(box.value).then(function () { msg.textContent = 'Copied.'; }, fallback); } catch (e) { fallback(); }
 });
@@ -631,10 +751,19 @@ document.getElementById('btnRestore').addEventListener('click', function () {
     stopSpeech(); showEditor(false);
     if (o.notes === undefined) o.notes = S.notes;
     if (o.mindset === undefined) o.mindset = S.mindset;
+    if (o.jarvis === undefined) o.jarvis = S.jarvis;
+    if (o.pins === undefined) o.pins = S.pins;
+    if (o.favs === undefined) o.favs = S.favs;
+    if (o.mindChats === undefined) o.mindChats = S.mindChats;
+    if (o.solutions === undefined) o.solutions = S.solutions;
+    if (o.extraTitle === undefined && S.extraTitle) o.extraTitle = S.extraTitle;
+    if (o.noteTitles === undefined) o.noteTitles = S.noteTitles;
+    if (isObj(o.notes)) ['extra1', 'extra2'].forEach(function (k) { if (o.notes[k] === undefined) o.notes[k] = S.notes[k]; });
     fixData(o);
+    if (!o.jarvis.key && S.jarvis.key) o.jarvis.key = S.jarvis.key;
     S = o; if (typeof S.nextId !== 'number') S.nextId = S.habits.length + 100;
-    save(); render(); renderEdit(); rOffset = 0; showReading(); msg.textContent = 'Restored ' + S.habits.length + ' habits.';
-    document.getElementById('exportBox').value = JSON.stringify(S);
+    save(); render(); renderEdit(); showSetup(); rOffset = 0; showReading(); msg.textContent = 'Restored ' + S.habits.length + ' habits.';
+    document.getElementById('exportBox').value = exportData();
   } catch (e) { msg.textContent = 'That text is not a valid backup. Copy the full backup and try again.'; }
 });
 var READINGS = [
@@ -731,7 +860,7 @@ function speak(btn, text) {
   stopSpeech();
   if (same) return;
   var list = chunks(text); if (!list.length) return;
-  var run = speakRun, msg = document.getElementById('rMsg');
+  var run = speakRun, msg = document.getElementById(tab === 'btnJarvis' ? 'jMsg' : 'rMsg');
   msg.textContent = '';
   speakingBtn = btn; btn.textContent = '⏹ Stop'; btn.setAttribute('aria-pressed', 'true');
   var lang = /[\u0A80-\u0AFF]/.test(text) ? 'gu-IN' : /[\u0900-\u097F]/.test(text) ? 'hi-IN' : 'en-IN';
@@ -775,6 +904,13 @@ function fixData(o) {
   ['daily', 'monthly', 'yearly'].forEach(function (k) { if (!isObj(o.notes[k])) o.notes[k] = {}; });
   if (typeof o.notes.master !== 'string') o.notes.master = '';
   if (!isObj(o.mindset)) o.mindset = {};
+  if (!isObj(o.jarvis)) o.jarvis = {};
+  if (!isObj(o.pins)) o.pins = {};
+  if (!isObj(o.favs)) o.favs = {};
+  if (!isObj(o.noteTitles)) o.noteTitles = {};
+  ['extra1', 'extra2'].forEach(function (k) { if (typeof o.notes[k] !== 'string') o.notes[k] = ''; });
+  if (!isObj(o.mindChats)) o.mindChats = {};
+  if (!isObj(o.solutions)) o.solutions = {};
 }
 fixData(S);
 function saveNote(msgId) {
@@ -788,14 +924,14 @@ function showList() {
   var keys = Object.keys(S.notes.daily).sort().reverse();
   document.getElementById('dListLab').hidden = !keys.length;
   document.getElementById('dList').innerHTML = keys.slice(0, 60).map(function (k) {
-    return '<button type="button" data-d="' + esc(k) + '"><b>' + esc(longDate(k)) + '</b><span>' + esc(String(S.notes.daily[k]).slice(0, 80)) + '</span></button>';
+    return '<button type="button" data-d="' + esc(k) + '"><b>' + (S.favs['daily:' + k] ? '⭐ ' : '') + esc(longDate(k)) + '</b><span>' + esc(String(S.notes.daily[k]).slice(0, 80)) + '</span></button>';
   }).join('');
 }
 function showDaily() {
   document.getElementById('dDate').value = noteDate;
   document.getElementById('dText').value = S.notes.daily[noteDate] || '';
   document.getElementById('dMsg').textContent = '';
-  showList();
+  showList(); paintStars();
 }
 function stepDay(n) { var p = noteDate.split('-'), d = new Date(+p[0], +p[1] - 1, +p[2] + n); noteDate = dkey(d); showDaily(); }
 function visionKey() { return scope === 'yearly' ? String(visionDate.getFullYear()) : visionDate.getFullYear() + '-' + pad(visionDate.getMonth() + 1); }
@@ -806,24 +942,36 @@ function showVision() {
   t.value = scope === 'master' ? S.notes.master : (S.notes[scope][visionKey()] || '');
   t.placeholder = { monthly: 'Focus and goals for this month', yearly: 'Goals and reflections for this year', master: 'Your long-term vision' }[scope];
   document.getElementById('vMsg').textContent = '';
+  paintStars();
 }
 function stepVision(n) { if (scope === 'yearly') visionDate.setFullYear(visionDate.getFullYear() + n); else visionDate.setMonth(visionDate.getMonth() + n); showVision(); }
 
 var MIND = {
   aff: ['Affirmations', AFF.map(function (a) { return a[1]; }).join('\n\n')],
   grat: ['Gratitude', 'Today I am grateful for:\n\n1. Something about my health or body.\n\n2. A person who helps or supports me.\n\n3. A small moment I enjoyed.\n\nTake one slow breath after each.'],
-  vis: ['Visualization', '1. Sit comfortably and close your eyes, or soften your gaze.\n\n2. Breathe slowly five times.\n\n3. Picture your ideal day. See where you wake up and what you do first.\n\n4. See yourself doing your most important habit with ease.\n\n5. Notice how you feel once it is done.\n\n6. Picture one challenge, and see yourself handling it calmly.\n\n7. Choose one small action for today, then open your eyes.']
+  vis: ['Visualization', '1. Sit comfortably and close your eyes, or soften your gaze.\n\n2. Breathe slowly five times.\n\n3. Picture your ideal day. See where you wake up and what you do first.\n\n4. See yourself doing your most important habit with ease.\n\n5. Notice how you feel once it is done.\n\n6. Picture one challenge, and see yourself handling it calmly.\n\n7. Choose one small action for today, then open your eyes.'],
+  hack: ['Brain Hacks', ''],
+  interp: ['Interpretation', ''],
+  life: ['Life Lessons', ''],
+  mistake: ['My Mistakes', ''],
+  extra: ['Extra', '']
 };
 function mindText() { return typeof S.mindset[mind] === 'string' && S.mindset[mind] ? S.mindset[mind] : MIND[mind][1]; }
 function showMind(editing) {
   var read = document.getElementById('mRead'), box = document.getElementById('mText');
-  document.getElementById('mTitle').textContent = MIND[mind][0];
-  read.textContent = mindText(); box.value = mindText(); box.setAttribute('aria-label', MIND[mind][0] + ' text');
+  document.getElementById('mTitle').textContent = mindName(mind);
+  document.querySelector('#mindSeg [data-v=extra]').textContent = mindName('extra');
+  document.getElementById('xBtn').hidden = mind !== 'extra';
+  showTitleEdit(false);
+  read.textContent = mindText() || 'Nothing here yet. Tap Edit, or ask Jarvis below and save a reply.'; box.value = mindText(); box.setAttribute('aria-label', mindName(mind) + ' text');
   read.hidden = editing; box.hidden = !editing;
   document.getElementById('mHint').hidden = !editing;
-  document.getElementById('mListen').hidden = editing || !canSpeak;
+  document.getElementById('mListen').hidden = editing || !canSpeak || !mindText();
   document.getElementById('mEdit').textContent = editing ? '✓ Done' : '✏️ Edit';
   document.getElementById('mMsg').textContent = '';
+  renderMindChat();
+  paintStars();
+  paintMindView();
 }
 function segment(id, fn) {
   document.getElementById(id).addEventListener('click', function (e) {
@@ -832,20 +980,20 @@ function segment(id, fn) {
     fn(v);
   });
 }
-segment('noteSeg', function (v) { document.getElementById('dailyBox').hidden = v !== 'daily'; document.getElementById('visionBox').hidden = v !== 'vision'; });
+segment('noteSeg', function (v) { document.getElementById('dailyBox').hidden = v !== 'daily'; document.getElementById('visionBox').hidden = v !== 'vision'; document.getElementById('pList').hidden = v !== 'pins'; document.getElementById('favBox').hidden = v !== 'fav'; document.getElementById('extraBox').hidden = v.indexOf('extra') !== 0; if (v.indexOf('extra') === 0) { extra = v; showExtra(); } document.getElementById('pMsg').textContent = ''; if (v === 'pins') renderPins(); if (v === 'fav') renderFavs(); if (v === 'daily') showDaily(); if (v === 'vision') showVision(); });
 segment('scopeSeg', function (v) { scope = v; showVision(); });
-segment('mindSeg', function (v) { stopSpeech(); mind = v; showMind(false); });
+segment('mindSeg', function (v) { stopSpeech(); mindFav = v === 'fav'; if (mindFav) { paintMindView(); return; } mind = v; document.getElementById('aInput').value = mindDraft[v] || ''; showMind(false); });
 function on(id, type, fn) { document.getElementById(id).addEventListener(type, fn); }
-on('dText', 'input', function () { put(S.notes.daily, noteDate, this.value); saveNote('dMsg'); showList(); });
+on('dText', 'input', function () { put(S.notes.daily, noteDate, this.value); saveNote('dMsg'); showList(); paintStars(); });
 on('dDate', 'change', function () { if (this.value) { noteDate = this.value; showDaily(); } else this.value = noteDate; });
 on('dPrev', 'click', function () { stepDay(-1); });
 on('dNext', 'click', function () { stepDay(1); });
 on('dToday', 'click', function () { noteDate = todayKey(); showDaily(); });
 on('dList', 'click', function (e) { var b = e.target.closest('[data-d]'); if (b) { noteDate = b.getAttribute('data-d'); showDaily(); window.scrollTo(0, 0); } });
-on('vText', 'input', function () { if (scope === 'master') S.notes.master = this.value; else put(S.notes[scope], visionKey(), this.value); saveNote('vMsg'); });
+on('vText', 'input', function () { if (scope === 'master') S.notes.master = this.value; else put(S.notes[scope], visionKey(), this.value); saveNote('vMsg'); paintStars(); });
 on('vPrev', 'click', function () { stepVision(-1); });
 on('vNext', 'click', function () { stepVision(1); });
-on('mText', 'input', function () { if (this.value.trim()) S.mindset[mind] = this.value; else delete S.mindset[mind]; saveNote('mMsg'); });
+on('mText', 'input', function () { if (this.value.trim()) S.mindset[mind] = this.value; else delete S.mindset[mind]; saveNote('mMsg'); paintStars(); });
 on('mEdit', 'click', function () { stopSpeech(); showMind(document.getElementById('mText').hidden); });
 var mListen = document.getElementById('mListen');
 mListen.setAttribute('data-label', mListen.textContent);
@@ -859,9 +1007,12 @@ function searchEntries() {
   Object.keys(S.notes.monthly).sort().reverse().forEach(function (k) { add('Vision · ' + MONTHS[+k.slice(5) - 1] + ' ' + k.slice(0, 4), S.notes.monthly[k], { note: 'monthly', key: k }); });
   Object.keys(S.notes.yearly).sort().reverse().forEach(function (k) { add('Vision · Year ' + k, S.notes.yearly[k], { note: 'yearly', key: k }); });
   add('Vision · Always', S.notes.master, { note: 'master' });
-  Object.keys(MIND).forEach(function (k) { add('Mindset · ' + MIND[k][0], typeof S.mindset[k] === 'string' && S.mindset[k] ? S.mindset[k] : MIND[k][1], { mind: k }); });
+  ['extra1', 'extra2'].forEach(function (k) { add(extraName(k), S.notes[k], { note: 'extra', key: k }); });
+  Object.keys(MIND).forEach(function (k) { add('Mindset · ' + mindName(k), typeof S.mindset[k] === 'string' && S.mindset[k] ? S.mindset[k] : MIND[k][1], { mind: k }); });
   add('Daily reading', S.reading, { reading: true });
   add('My intention', S.custom, { reading: true });
+  out.forEach(function (e) { if ((e.go.note || e.go.mind) && isFav(favKeyOf(e.go))) e.title = '⭐ ' + e.title; });
+  pinIds().forEach(function (id) { add((isFav('pin:' + id) ? '⭐ ' : '') + catName(S.pins[id].cat) + ' pin · ' + when(S.pins[id].at), S.pins[id].text, { pin: id }); });
   return out;
 }
 var found = [];
@@ -882,6 +1033,13 @@ function clearSearch() { document.getElementById('nSearch').value = ''; runSearc
 function openResult(g) {
   var click = function (sel) { document.querySelector(sel).click(); };
   clearSearch();
+  if (g.pin) {
+    click('#noteSeg [data-v=pins]');
+    var el = document.querySelector('#pList [data-key="pin:' + g.pin + '"]');
+    if (el) el.scrollIntoView({ block: 'center' });
+    return;
+  }
+  if (g.note === 'extra') { click('#noteSeg [data-v=' + g.key + ']'); window.scrollTo(0, 0); return; }
   if (g.note) {
     click('#noteSeg [data-v=' + (g.note === 'daily' ? 'daily' : 'vision') + ']');
     if (g.note === 'daily') { noteDate = g.key; showDaily(); }
@@ -894,7 +1052,8 @@ function openResult(g) {
   }
   click('#btnMind');
   if (g.mind) click('#mindSeg [data-v=' + g.mind + ']');
-  else document.getElementById('readingPanel').scrollIntoView({ block: 'center' });
+  else if (mindFav) click('#mindSeg [data-v=' + mind + ']');
+  if (!g.mind) document.getElementById('readingPanel').scrollIntoView({ block: 'center' });
 }
 on('nSearch', 'input', runSearch);
 on('sResults', 'click', function (e) { var b = e.target.closest('[data-r]'); if (b) openResult(found[+b.getAttribute('data-r')].go); });
@@ -944,7 +1103,7 @@ function merge3(base, local, remote, keepBoth, localWins) {
   if (obj(local) && obj(remote)) {
     var out = {};
     Object.keys(Object.assign({}, local, remote)).forEach(function (k) {
-      var v = merge3(obj(base) ? base[k] : undefined, local[k], remote[k], keepBoth || k === 'notes' || k === 'mindset' || k === 'reading', localWins);
+      var v = merge3(obj(base) ? base[k] : undefined, local[k], remote[k], keepBoth || k === 'notes' || k === 'mindset' || k === 'reading' || k === 'profile', localWins);
       if (v !== undefined) out[k] = v;
     });
     return out;
@@ -991,9 +1150,11 @@ function applyData(data) {
   try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
   render();
   if (tab === 'btnEdit' && !document.getElementById('editRows').contains(document.activeElement)) renderEdit();
-  if (tab === 'btnNotes') { showDaily(); showVision(); runSearch(); }
+  if (tab === 'btnNotes') { showDaily(); showVision(); var open = !document.getElementById('eEdit').hidden; if (!open) showExtra(); refreshNotes(); }
+  if (tab === 'btnBackup') showSetup();
+  if (tab === 'btnJarvis') renderChat();
   if (tab === 'btnMind') showMind(!document.getElementById('mText').hidden);
-  if (tab === 'btnBackup') document.getElementById('exportBox').value = JSON.stringify(S);
+  if (tab === 'btnBackup') document.getElementById('exportBox').value = exportData();
 }
 function sync() {
   if (!user || !db) return;
@@ -1049,6 +1210,8 @@ function onUser(u) {
   if (meta.uid && meta.uid !== u.uid) {
     if (!window.confirm('This device holds data from a different Google account. Combine it into ' + (u.email || 'this account') + '?')) { auth.signOut(); return; }
     meta = {}; storeMeta();
+    delete S.jarvis.key;
+    try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
   }
   // Fires on start and whenever another device saves.
   unsub = db.collection('users').doc(u.uid).collection('data').doc('tracker').onSnapshot(function (snap) {
@@ -1095,6 +1258,356 @@ window.addEventListener('offline', function () { if (user) setStatus('Offline: s
 document.addEventListener('visibilitychange', function () { if (document.hidden && meta.dirty) sync(); });
 startCloud();
 
+// ---------- Jarvis Coach (Gemini). The key is typed in by you and is never part of this file. ----------
+var GEMINI_URL = 'https://generativelanguage.googleapis.com/v1beta/models/';
+var DEFAULT_MODEL = 'gemini-3.8-flash';
+var chat = [], jBusy = false;
+
+// Backups leave the API key out, so a copied backup is safe to store or share with another device.
+function exportData() {
+  var c = JSON.parse(JSON.stringify(S));
+  if (c.jarvis) delete c.jarvis.key;
+  return JSON.stringify(c);
+}
+function setJarvis(field, value) {
+  if (value.trim()) S.jarvis[field] = value; else delete S.jarvis[field];
+  document.getElementById('kMsg').textContent = save() ? 'Saved' : 'Not saved: this browser refused.';
+}
+function showSetup() {
+  [['jKey', 'key'], ['jProfile', 'profile'], ['jModel', 'model']].forEach(function (f) {
+    var el = document.getElementById(f[0]);
+    if (el !== document.activeElement) el.value = S.jarvis[f[1]] || '';
+  });
+}
+function clip(t, n) { t = String(t || '').trim(); return t.length > n ? t.slice(0, n) + '…' : t; }
+function jarvisContext() {
+  var now = new Date(), tk = dkey(now), done = [], missed = [];
+  S.habits.forEach(function (h) { (S.checks[h.id + '|' + tk] ? done : missed).push('- ' + h.name + (h.time ? ' (' + fmtTime(h.time) + ')' : '') + ', streak ' + streak(h)); });
+  var y = now.getFullYear(), m = now.getMonth();
+  var days = Object.keys(S.notes.daily).filter(function (k) { return k <= tk; }).sort().slice(-3);
+  return [
+    'NOW: ' + longDate(tk) + ', ' + fmtTime(pad(now.getHours()) + ':' + pad(now.getMinutes())),
+    'MY LIFE & SITUATION:\n' + (clip(S.jarvis.profile, 6000) || '(not written yet)'),
+    'HABITS DONE TODAY:\n' + (done.join('\n') || '(none yet)'),
+    'HABITS NOT DONE YET TODAY:\n' + (missed.join('\n') || '(none, all done)'),
+    'VISION FOR ' + MONTHS[m] + ' ' + y + ':\n' + (clip(S.notes.monthly[y + '-' + pad(m + 1)], 3000) || '(empty)'),
+    'VISION FOR ' + y + ':\n' + (clip(S.notes.yearly[y], 3000) || '(empty)'),
+    'LONG-TERM VISION:\n' + (clip(S.notes.master, 3000) || '(empty)'),
+    'LAST DAILY NOTES:\n' + (days.map(function (k) { return longDate(k) + ': ' + clip(S.notes.daily[k], 2000); }).join('\n\n') || '(none)')
+  ].join('\n\n');
+}
+var PERSONA = 'You are Jarvis, my loyal, sharp and practical personal strategist for life and discipline. ' +
+  'Be direct, warm and specific to the information below. Name the actual habits and goals. Give one clear next action first, then at most a few short points. ' +
+  'Keep it under 180 words unless I ask for more. Write plain text with no markdown symbols, because your reply may be read aloud. Reply in the language I write in. ' +
+  'Habits not done yet are not failures if their time has not come. Never shame me, and never suggest skipping sleep or meals or punishing myself to catch up. ' +
+  'You are not a doctor or therapist; leave medicine decisions to a professional. If I sound at risk of harming myself, drop the coaching, respond with care and urge me to contact someone I trust or Tele-MANAS on 14416 (India) right now. ' +
+  'The information below is my own data, to inform your advice.';
+var QUICK = {
+  'Morning Briefing': 'Give me my morning briefing: what matters most today, the order to tackle my habits, and one thing to watch out for.',
+  'Evening Review': 'Do my evening review: what went well, what is still open and worth finishing tonight, and one adjustment for tomorrow.',
+  'I\'m Feeling Stuck': 'I am feeling stuck right now. Help me take one very small step, based on my situation.'
+};
+
+function renderChat() {
+  var box = document.getElementById('jLog');
+  box.innerHTML = chat.map(function (c) { return '<div class="bub ' + (c.role === 'user' ? 'me' : 'ai') + '">' + esc(c.label || c.text) + '</div>'; }).join('') +
+    (jBusy ? '<div class="bub ai">Thinking…</div>' : '');
+  document.getElementById('jNoKey').hidden = !!S.jarvis.key;
+  document.getElementById('jListen').hidden = !canSpeak || !chat.some(function (c) { return c.role === 'model'; });
+  document.getElementById('jClear').hidden = !chat.length;
+  [].forEach.call(document.querySelectorAll('#jQuick button, #jSend'), function (b) { b.disabled = jBusy; });
+  if (box.lastElementChild) box.lastElementChild.scrollIntoView({ block: 'start' });
+}
+function geminiRequest(model, body, signal) {
+  return fetch(GEMINI_URL + encodeURIComponent(model) + ':generateContent', {
+    method: 'POST', signal: signal, headers: { 'Content-Type': 'application/json', 'x-goog-api-key': S.jarvis.key.trim() }, body: JSON.stringify(body)
+  });
+}
+function explain(status, detail) {
+  if (status === 429) return 'Gemini limit reached. Wait a little and try again, or check your quota in Google AI Studio.';
+  if (status === 404) return 'That model name was not found. Change it under Backup, Jarvis Coach Setup.';
+  if (status === 401 || status === 403 || /api key/i.test(detail)) return 'Gemini rejected the API key. Check the key and its restrictions. ' + detail;
+  if (status >= 500) return 'Gemini is busy. Try again shortly.';
+  return 'Gemini error ' + status + '. ' + detail;
+}
+function callGemini(body) {
+  var stop = new AbortController(), timer = setTimeout(function () { stop.abort(); }, 60000);
+  var model = (S.jarvis.model || DEFAULT_MODEL).trim().replace(/^models\//, '');
+  return geminiRequest(model, body, stop.signal)
+    .then(function (res) {
+      // If the default model has been retired, try Google's moving "latest" name once.
+      return res.status === 404 && !S.jarvis.model ? geminiRequest('gemini-flash-latest', body, stop.signal) : res;
+    })
+    .then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (data) {
+        if (!res.ok) throw new Error(explain(res.status, (data.error && data.error.message) || ''));
+        var c = data.candidates && data.candidates[0];
+        var reply = c && c.content && (c.content.parts || []).filter(function (p) { return !p.thought; }).map(function (p) { return p.text || ''; }).join('').trim();
+        if (!reply) throw new Error('Jarvis returned no answer. Try wording it differently.');
+        return reply.replace(/\*\*|^#+\s*|`/gm, '');
+      });
+    })
+    .catch(function (e) {
+      if (e.name === 'AbortError') throw new Error('Jarvis took too long. Try again.');
+      if (e.name === 'TypeError') throw new Error('Could not reach Gemini. Check your connection.');
+      throw e;
+    })
+    .finally(function () { clearTimeout(timer); });
+}
+function askJarvis(text, label) {
+  var msg = document.getElementById('jMsg');
+  if (jBusy || !text) return;
+  if (!S.jarvis.key) { msg.textContent = 'Add your Gemini API key first (Backup tab).'; return; }
+  if (!navigator.onLine) { msg.textContent = 'Jarvis needs an internet connection.'; return; }
+  stopSpeech(); msg.textContent = '';
+  var turn = { role: 'user', text: text, label: label };
+  chat.push(turn); jBusy = true; renderChat();
+  var body = {
+    system_instruction: { parts: [{ text: PERSONA + '\n\n' + jarvisContext() }] },
+    contents: chat.slice(-11).map(function (c) { return { role: c.role, parts: [{ text: c.text }] }; })
+  };
+  callGemini(body)
+    .then(function (reply) { chat.push({ role: 'model', text: reply }); })
+    .catch(function (e) {
+      chat.splice(chat.indexOf(turn), 1);
+      var box = document.getElementById('jInput');
+      if (!label && !box.value) box.value = text;
+      msg.textContent = e.message;
+    })
+    .then(function () { jBusy = false; renderChat(); });
+}
+on('jQuick', 'click', function (e) { var q = e.target.getAttribute('data-q'); if (q) askJarvis(QUICK[q], q); });
+on('jSend', 'click', function () {
+  var box = document.getElementById('jInput'), v = box.value.trim();
+  if (!v || jBusy) return;
+  if (S.jarvis.key && navigator.onLine) box.value = '';
+  askJarvis(v);
+});
+var jListen = document.getElementById('jListen');
+jListen.setAttribute('data-label', jListen.textContent);
+on('jListen', 'click', function () { var last = chat.filter(function (c) { return c.role === 'model'; }).pop(); if (last) speak(this, last.text); });
+on('jClear', 'click', function () { stopSpeech(); chat = []; document.getElementById('jMsg').textContent = ''; renderChat(); });
+on('jSetup', 'click', function () { document.getElementById('btnBackup').click(); document.getElementById('jarvisSetup').scrollIntoView(); });
+on('jKey', 'input', function () { setJarvis('key', this.value.trim()); });
+on('jProfile', 'input', function () { setJarvis('profile', this.value); });
+on('jModel', 'input', function () { setJarvis('model', this.value.trim()); });
+on('jShow', 'click', function () {
+  var k = document.getElementById('jKey'), show = k.type === 'password';
+  k.type = show ? 'text' : 'password'; this.textContent = show ? 'Hide' : 'Show'; this.setAttribute('aria-pressed', show);
+});
+
+// ---------- Quick Thoughts and Favorites. Pins: {id: {text, at}}. Stars: {'pin:id' | 'daily:date' | 'monthly:ym' | 'yearly:y' | 'master': 1} ----------
+function isFav(k) { return k.indexOf('sol:') === 0 ? !!S.solutions[k.slice(4)] : !!S.favs[k]; }
+function toggleFav(k) {
+  if (k.indexOf('sol:') === 0) delete S.solutions[k.slice(4)];
+  else if (S.favs[k]) delete S.favs[k]; else S.favs[k] = 1;
+  document.getElementById('pMsg').textContent = save() ? '' : 'Not saved: this browser refused.';
+  refreshNotes();
+}
+function visionFavKey() { return scope === 'master' ? 'master' : scope + ':' + visionKey(); }
+function paintStars() {
+  [['dStar', 'daily:' + noteDate, S.notes.daily[noteDate]], ['vStar', visionFavKey(), scope === 'master' ? S.notes.master : S.notes[scope][visionKey()]], ['xStar', 'extra:' + extra, S.notes[extra]]].forEach(function (a) {
+    var b = document.getElementById(a[0]), on = isFav(a[1]) && !!a[2];
+    b.textContent = on ? '⭐ Favorite' : '☆ Add to Favorites';
+    b.setAttribute('aria-pressed', on); b.disabled = !a[2];
+  });
+  var m = document.getElementById('mStar'), on = isFav('mind:' + mind) && !!mindText();
+  m.textContent = on ? '⭐' : '☆'; m.setAttribute('aria-pressed', on); m.disabled = !mindText();
+  m.setAttribute('aria-label', (on ? 'Remove ' : 'Add ') + mindName(mind) + (on ? ' from Favorites' : ' to Favorites'));
+}
+function when(at) { var d = new Date(at); return d.getDate() + ' ' + MONTHS[d.getMonth()].slice(0, 3) + ' ' + d.getFullYear() + ', ' + fmtTime(pad(d.getHours()) + ':' + pad(d.getMinutes())); }
+function pinIds() { return Object.keys(S.pins).sort(function (a, b) { return S.pins[b].at - S.pins[a].at; }); }
+var CATS = { general: 'General', aff: 'Affirmation', grat: 'Gratitude', vis: 'Visualization', hack: 'Brain Hack', interp: 'Interpretation' };
+function catName(c) { return CATS[c] || CATS.general; }
+// Which Notes filter a note item belongs to (all items also show under All Note Favorites).
+function filterFor(g) { return g.pin ? 'pins' : g.note === 'daily' ? 'daily' : 'vision'; }
+function card(key, title, text, actions) {
+  var on = isFav(key);
+  return '<article class="pin" data-key="' + esc(key) + '"><div class="pinhead"><span>' + esc(title) + '</span>' +
+    '<button type="button" class="star" data-star="' + esc(key) + '" aria-pressed="' + on + '" aria-label="' + (on ? 'Remove from Favorites' : 'Add to Favorites') + '">' + (on ? '⭐' : '☆') + '</button></div>' +
+    '<p>' + esc(text) + '</p>' + (actions ? '<div class="pinact">' + actions + '</div>' : '') + '</article>';
+}
+function renderPins() {
+  document.getElementById('pList').innerHTML = pinIds().map(function (id) {
+    return card('pin:' + id, catName(S.pins[id].cat) + ' · ' + when(S.pins[id].at), S.pins[id].text, '<button type="button" class="danger" data-delpin="' + esc(id) + '">Delete</button>');
+  }).join('') || '<p class="hint">No thoughts yet. Save a rule, idea or reminder above.</p>';
+}
+// Every starred item that still has text.
+function favItems() {
+  var out = [];
+  pinIds().forEach(function (id) { if (isFav('pin:' + id)) out.push({ key: 'pin:' + id, title: catName(S.pins[id].cat) + ' pin · ' + when(S.pins[id].at), text: S.pins[id].text, go: { pin: id } }); });
+  searchEntries().forEach(function (e) { if (!e.go.pin && (e.go.note || e.go.mind) && isFav(favKeyOf(e.go))) out.push({ key: favKeyOf(e.go), title: e.title.replace('⭐ ', ''), text: e.text, go: e.go }); });
+  Object.keys(S.solutions).sort(function (a, b) { return S.solutions[b].at - S.solutions[a].at; }).forEach(function (id) {
+    out.push({ key: 'sol:' + id, title: 'Solution · ' + when(S.solutions[id].at), text: S.solutions[id].t, go: { mind: 'mistake' } });
+  });
+  return out;
+}
+function favKeyOf(g) { return g.pin ? 'pin:' + g.pin : g.mind ? 'mind:' + g.mind : g.note === 'master' ? 'master' : g.note + ':' + g.key; }
+var favShown = [];
+function renderFavs() {
+  var want = document.getElementById('fFilter').value;
+  favShown = favItems().filter(function (f) { return !f.go.mind && (want === 'all' || filterFor(f.go) === want); });
+  document.getElementById('fList').innerHTML = favShown.map(function (f, n) {
+    return card(f.key, f.title, clip(f.text, 600), '<button type="button" data-open="' + n + '">Open</button>');
+  }).join('') || '<p class="hint">' + (want === 'all' ? 'Tap ☆ on a thought or note and it will appear here.' : 'No favorites in this category yet.') + '</p>';
+}
+function refreshNotes() { renderPins(); renderFavs(); renderMindFavs(); paintStars(); showList(); runSearch(); }
+on('pSave', 'click', function () {
+  var box = document.getElementById('pText'), text = box.value.trim();
+  if (!text) return;
+  S.pins[Date.now().toString(36) + Math.random().toString(36).slice(2, 7)] = { text: text, at: Date.now(), cat: document.getElementById('pCat').value };
+  var ok = save(); box.value = '';
+  document.querySelector('#noteSeg [data-v=pins]').click();
+  document.getElementById('pMsg').textContent = ok ? 'Saved' : 'Not saved: this browser refused. Copy your text somewhere safe.';
+});
+on('noteBody', 'click', function (e) {
+  var b = e.target.closest('button'); if (!b) return;
+  if (b.id === 'dStar') toggleFav('daily:' + noteDate);
+  else if (b.id === 'xStar') toggleFav('extra:' + extra);
+  else if (b.id === 'vStar') toggleFav(visionFavKey());
+  else if (b.hasAttribute('data-star')) toggleFav(b.getAttribute('data-star'));
+  else if (b.hasAttribute('data-open')) openResult(favShown[+b.getAttribute('data-open')].go);
+  else if (b.hasAttribute('data-delpin')) {
+    if (b.getAttribute('data-sure') !== '1') { b.setAttribute('data-sure', '1'); b.textContent = 'Confirm delete'; return; }
+    var id = b.getAttribute('data-delpin');
+    delete S.pins[id]; delete S.favs['pin:' + id]; save(); refreshNotes();
+  }
+});
+
+// ---------- Mindset: custom title for Extra, and a separate Gemini chat per sub-tab ----------
+// S.mindChats = {tab: {id: {r: 'user'|'model', t: text, at: time}}}
+var CHAT_KEEP = 20, mindBusy = {}, mindDraft = {}, mindError = {};
+function mindName(k) { return k === 'extra' && S.extraTitle ? S.extraTitle : MIND[k][0]; }
+function chatIds(k) { var c = S.mindChats[k] || {}; return Object.keys(c).sort(function (a, b) { return c[a].at - c[b].at || (a < b ? -1 : 1); }); }
+function addChat(k, question, answer) {
+  var c = S.mindChats[k] || (S.mindChats[k] = {}), now = Date.now(), id = now.toString(36) + Math.random().toString(36).slice(2, 6);
+  c[id + 'a'] = { r: 'user', t: clip(question, 4000), at: now };
+  c[id + 'b'] = { r: 'model', t: clip(answer, 4000), at: now + 1 };
+  chatIds(k).slice(0, -CHAT_KEEP).forEach(function (old) { delete c[old]; });
+}
+function renderMindChat() {
+  var k = mind, c = S.mindChats[k] || {}, body = mindText();
+  var html = chatIds(k).map(function (id) {
+    var m = c[id];
+    if (m.r === 'user') return '<div class="bub me">' + esc(m.t) + '</div>';
+    var saved = body.indexOf(m.t) >= 0, mistakes = k === 'mistake', starred = !!S.solutions[id];
+    var buttons = '<button type="button" class="savetab" data-save="' + esc(id) + '"' + (saved ? ' disabled' : '') + '>' + (saved ? '✓ Saved to this tab' : mistakes ? '＋ Save to My Mistakes' : '＋ Save to This Tab') + '</button>';
+    if (mistakes) buttons += '<button type="button" class="savetab" data-savefav="' + esc(id) + '"' + (saved && starred ? ' disabled' : '') + '>' + (saved && starred ? '⭐ Saved & favorited' : '⭐ Save & Favorite') + '</button>';
+    return '<div class="bub ai">' + esc(m.t) + '</div><div class="saverow">' + buttons + '</div>';
+  }).join('');
+  if (mindBusy[k]) html += '<div class="bub me">' + esc(mindBusy[k]) + '</div><div class="bub ai">Thinking…</div>';
+  document.getElementById('aLog').innerHTML = html;
+  document.getElementById('aTitle').textContent = 'Ask Jarvis about ' + mindName(k);
+  document.getElementById('aSend').disabled = !!mindBusy[k];
+  document.getElementById('aClear').hidden = !chatIds(k).length;
+  document.getElementById('aClear').textContent = 'Clear chat';
+  document.getElementById('aClear').removeAttribute('data-sure');
+  document.getElementById('aMsg').textContent = mindError[k] || (S.jarvis.key ? '' : 'Add your Gemini API key in the Backup tab to use this.');
+}
+function askMind() {
+  var k = mind, box = document.getElementById('aInput'), q = box.value.trim();
+  if (!q || mindBusy[k]) return;
+  if (!S.jarvis.key) { mindError[k] = 'Add your Gemini API key in the Backup tab first.'; renderMindChat(); return; }
+  if (!navigator.onLine) { mindError[k] = 'This needs an internet connection.'; renderMindChat(); return; }
+  var c = S.mindChats[k] || {}, history = chatIds(k).slice(-10).map(function (id) { return { role: c[id].r, parts: [{ text: c[id].t }] }; });
+  while (history.length && history[0].role !== 'user') history.shift();
+  var system = 'You are Jarvis, my research partner and coach. You are helping me research ' + mindName(k) + ' (a section of my Mindset notes). Stay on that subject. ' +
+    'Be practical and specific. Write plain text with no markdown symbols, so I can save it as it is and hear it read aloud. Keep it under 220 words unless I ask for more. Reply in the language I write in. ' +
+    'You cannot browse the web here. For claims about the brain, health or psychology, say how strong the evidence is and never invent studies. ' +
+    'You are not a doctor or therapist. If I sound at risk of harming myself, set the task aside, respond with care and urge me to contact someone I trust or Tele-MANAS on 14416 (India) right now.\n\n' +
+    (k === 'mistake' ? 'Here I want to learn from mistakes. Be honest but kind, never add to self-blame, look for the likely cause and give one or two concrete steps to prevent a repeat.\n\n' : '') +
+    'MY LIFE & SITUATION:\n' + (clip(S.jarvis.profile, 4000) || '(not written)') + '\n\nWHAT IS ALREADY IN THIS SECTION:\n' +
+    // new mistakes are added at the end, so send the latest part
+    ((k === 'mistake' ? mindText().slice(-4000) : clip(mindText(), 4000)) || '(empty)');
+  mindBusy[k] = q; delete mindError[k]; box.value = ''; delete mindDraft[k]; renderMindChat();
+  callGemini({ system_instruction: { parts: [{ text: system }] }, contents: history.concat({ role: 'user', parts: [{ text: q }] }) })
+    .then(function (reply) { addChat(k, q, reply); if (!save()) mindError[k] = 'Not saved: this browser refused.'; })
+    .catch(function (e) {
+      mindError[k] = e.message; mindDraft[k] = q;
+      if (mind === k && !box.value) box.value = q;
+    })
+    .then(function () { delete mindBusy[k]; if (mind === k) renderMindChat(); });
+}
+on('aSend', 'click', askMind);
+on('aInput', 'input', function () { mindDraft[mind] = this.value; });
+on('aLog', 'click', function (e) {
+  var favorite = e.target.hasAttribute('data-savefav');
+  var id = e.target.getAttribute(favorite ? 'data-savefav' : 'data-save'); if (!id) return;
+  var m = (S.mindChats[mind] || {})[id]; if (!m) return;
+  var before = mindText().trim();
+  if (before.indexOf(m.t) < 0) S.mindset[mind] = (before ? before + '\n\n' : '') + m.t;
+  if (favorite) S.solutions[id] = { t: m.t, at: Date.now() };
+  saveNote('mMsg');
+  var note = document.getElementById('mMsg').textContent;
+  showMind(!document.getElementById('mText').hidden);
+  document.getElementById('mMsg').textContent = note;
+  document.getElementById('aMsg').textContent = note !== 'Saved' ? note : favorite ? 'Saved to My Mistakes and added to Favorites ⭐.' : 'Added to the end of ' + mindName(mind) + '.';
+});
+on('aClear', 'click', function () {
+  if (this.getAttribute('data-sure') !== '1') { this.setAttribute('data-sure', '1'); this.textContent = 'Confirm clear'; return; }
+  delete S.mindChats[mind]; save(); renderMindChat();
+});
+function showTitleEdit(open) {
+  document.getElementById('xEdit').hidden = !open;
+  if (open) { var i = document.getElementById('xInput'); i.value = mindName('extra'); i.focus(); }
+}
+on('xBtn', 'click', function () { showTitleEdit(document.getElementById('xEdit').hidden); });
+on('xSave', 'click', function () {
+  var v = document.getElementById('xInput').value.trim().slice(0, 30);
+  if (v && v !== 'Extra') S.extraTitle = v; else delete S.extraTitle;
+  save(); showMind(!document.getElementById('mText').hidden);
+});
+
+// ---------- Two extra note tabs: text in S.notes.extra1/extra2, custom names in S.noteTitles ----------
+var extra = 'extra1';
+function extraName(k) { return S.noteTitles[k] || (k === 'extra1' ? 'Extra 1' : 'Extra 2'); }
+function paintExtraNames() { ['extra1', 'extra2'].forEach(function (k) { document.querySelector('#noteSeg [data-v=' + k + ']').textContent = extraName(k); }); }
+function showExtra() {
+  paintExtraNames();
+  document.getElementById('eTitle').textContent = extraName(extra);
+  var t = document.getElementById('eText');
+  t.value = S.notes[extra]; t.setAttribute('aria-label', extraName(extra) + ' note');
+  document.getElementById('eEdit').hidden = true;
+  document.getElementById('eMsg').textContent = '';
+  paintStars();
+}
+on('eText', 'input', function () { S.notes[extra] = this.value; saveNote('eMsg'); paintStars(); });
+on('eBtn', 'click', function () {
+  var box = document.getElementById('eEdit'), i = document.getElementById('eInput');
+  box.hidden = !box.hidden;
+  if (!box.hidden) { i.value = extraName(extra); i.focus(); }
+});
+on('eSave', 'click', function () {
+  var v = document.getElementById('eInput').value.trim().slice(0, 30);
+  if (v) S.noteTitles[extra] = v; else delete S.noteTitles[extra];
+  save(); showExtra();
+});
+on('fFilter', 'change', renderFavs);
+on('mStar', 'click', function () { toggleFav('mind:' + mind); });
+
+// ---------- Favorites inside Mindset ----------
+var mindFav = false, mindShown = [];
+function renderMindFavs() {
+  var want = document.getElementById('mFilter').value;
+  mindShown = favItems().filter(function (f) { return f.go.mind && (want === 'all' || f.go.mind === want); });
+  document.getElementById('mFavList').innerHTML = mindShown.map(function (f, n) {
+    var sol = f.key.indexOf('sol:') === 0;
+    return card(f.key, sol ? f.title : mindName(f.go.mind), sol ? f.text : clip(f.text, 600), '<button type="button" data-open="' + n + '">Open</button>');
+  }).join('') || '<p class="hint">' + (want === 'all' ? 'Tap ☆ on a Mindset section and it will appear here.' : 'No favorites in this category yet.') + '</p>';
+}
+function paintMindView() {
+  ['mPanel', 'aiPanel', 'readingPanel'].forEach(function (id) { document.getElementById(id).hidden = mindFav; });
+  document.getElementById('mFavBox').hidden = !mindFav;
+  document.querySelector('#mFilter [value=extra]').textContent = mindName('extra');
+  if (mindFav) renderMindFavs();
+}
+on('mFilter', 'change', renderMindFavs);
+on('mFavList', 'click', function (e) {
+  var b = e.target.closest('button'); if (!b) return;
+  if (b.hasAttribute('data-star')) toggleFav(b.getAttribute('data-star'));
+  else if (b.hasAttribute('data-open')) openResult(mindShown[+b.getAttribute('data-open')].go);
+});
+
 var SUN = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
 var MOON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
 function curTheme() {
@@ -1120,8 +1633,9 @@ if (window.matchMedia) { try { window.matchMedia('(prefers-color-scheme: dark)')
 paintTheme();
 if (location.protocol === 'https:' || location.hostname === 'localhost') {
   var here = location.href.split('#')[0];
-  var manifest = { name: 'Habit Tracker', short_name: 'Habits', start_url: here, display: 'standalone', background_color: '#f8fafc', theme_color: '#f8fafc',
-    icons: [{ src: 'data:image/png;base64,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', sizes: '192x192', type: 'image/png' }, { src: 'data:image/png;base64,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', sizes: '512x512', type: 'image/png' }] };
+  var logo = new URL('icon.png.jpg', here).href;
+  var manifest = { name: 'Kaizen', short_name: 'Kaizen', start_url: here, display: 'standalone', background_color: '#f8fafc', theme_color: '#f8fafc',
+    icons: [{ src: logo, sizes: '192x192', type: 'image/jpeg' }, { src: logo, sizes: '512x512', type: 'image/jpeg' }] };
   var link = document.createElement('link'); link.rel = 'manifest';
   link.href = 'data:application/manifest+json,' + encodeURIComponent(JSON.stringify(manifest));
   document.head.appendChild(link);
