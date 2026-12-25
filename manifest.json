@@ -1,15 +1,13 @@
 {
-  "name": "SARATHI — Kaizen Habit Tracker",
-  "short_name": "SARATHI",
+  "name": "Kaizen",
+  "short_name": "Kaizen",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#0E1012",
   "theme_color": "#0E1012",
   "icons": [
-    {
-      "src": "icon.png.jpg",
-      "sizes": "512x512",
-      "type": "image/jpeg"
-    }
+    { "src": "icon.png.jpg", "sizes": "192x192", "type": "image/jpeg" },
+    { "src": "icon.png.jpg", "sizes": "512x512", "type": "image/jpeg" }
   ]
 }
