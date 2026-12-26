@@ -643,6 +643,7 @@ body.rescuing{overflow:hidden}
       <button type="button" data-q="Midday Guna Check">Midday Guna Check</button>
       <button type="button" data-q="Evening Surrender">Evening Surrender</button>
       <button type="button" data-q="I'm Feeling Stuck">I'm Feeling Stuck</button>
+      <button type="button" data-q="Gratitude Reset">🙏 Humanity &amp; Gratitude Reset</button>
     </div>
     <section class="panel">
       <div class="mhead"><h2>SARATHI</h2><button type="button" id="jBell" aria-label="Reminders" aria-expanded="false">🔔</button><button type="button" id="jVoice" role="switch" aria-checked="false">🔊 Auto-Voice <b>Off</b></button></div>
@@ -1599,6 +1600,7 @@ var GROUNDING = "\n\nMY PERSONAL GROUNDING, AUDIO AND SEVA PROFILE:\n" +
   "My ultimate purpose (Lokasangraha, Bhakti Yoga) for mastering my mind and becoming successful with this system is to help more people who need my help in the future.\n" +
   "Whenever I feel stressed or distracted, or log a No on focus: remind me of my mission to help others, suggest one of these resets (box breathing, for which there is a pacer at the top of the 110% Karma Proof section; 10 minutes of peaceful or binaural audio; watering my trees; or reconnecting with selfless humanity), and remind me to keep inspiring videos as a reward after completing my Karma Yoga duty. Fit this inside the four parts and vary which reset you suggest. Do not invent scenes or quotations from those films or speakers.";
 var QUICK = {
+  'Gratitude Reset': 'Humanity & Gratitude Reset. In under 120 words, warmly and without guilt or pressure: remind me of today\'s opportunities and how far I have come, help me feel grateful that this day will not return, connect my current work to helping humanity, ask what result my current action will create, and give me one clear action to begin now.',
   'Midday Guna Check': 'Midday Guna Check: help me see whether sattva, rajas or tamas is leading right now, and realign me for the rest of the day.',
   'Evening Surrender': 'Evening Surrender: review today against my habits, Life Lessons and My Mistakes, help me offer the results without attachment, and set one adjustment for tomorrow.',
   'I\'m Feeling Stuck': 'I am feeling stuck right now. Help me take one very small step, based on my situation.'
@@ -2568,6 +2570,9 @@ function paintTask(kind) {
   $k(kind + 'State').textContent = taskState(t);
   $k(kind + 'State').className = 'pill' + (t.done ? ' ok' : '');
   $k(kind + 'Start').hidden = !t.t || !!t.done;
+  var w = $k(kind + 'Why');
+  if (!w) { w = document.createElement('div'); w.id = kind + 'Why'; $k(kind + 'State').parentNode.after(w); }
+  w.innerHTML = t.started && !t.done && window.kzWhy ? window.kzWhy(t.pur) : '';
   $k(kind + 'Done').textContent = t.done ? 'Undo' : 'Done';
   $k(kind + 'Done').hidden = !t.t;
   $k(kind + 'Move').hidden = !t.t || !!t.done;
@@ -2851,6 +2856,10 @@ function focusBeat() {
   paintFocusPill();
 }
 function runTimer() { if (!focusTick) focusTick = setInterval(focusBeat, 500); }
+function gateRescue() {
+  var mine = fr;
+  window.kzGate(fr.task, function (th) { if (fr !== mine) return; fr.pur = th; startTimer(); });
+}
 function startTimer() {
   var id = newId();
   kz().focus[id] = { id: id, at: Date.now(), task: fr.task, why: fr.why, step: fr.action, secs: 0 };
@@ -2869,7 +2878,7 @@ function paintRescue() {
   if (fr.step === 2) h = '<h2>Why?</h2><div class="chips">' + Object.keys(WHYS).map(function (w) { return btn('frWhy', w, w); }).join('') + '</div>';
   if (fr.step === 3) h = '<h2>Your tiny first action</h2><p class="hint">' + esc(fr.task) + ' · ' + fr.why + '</p>' + field('frAct', 'Do exactly this', fr.action, 'style="min-height:110px"', true) +
     '<div class="kzact">' + btn('frGo', 'Start 5 minutes', '', 'primary') + (S.jarvis.key ? btn('frAI', 'Ask SARATHI for a smaller step') : '') + '</div><div class="msg" id="frMsg" role="status"></div>';
-  if (fr.step === 4) h = '<h2>Only this, for five minutes</h2><p>' + esc(fr.action) + '</p><div class="bigtime" id="frTime">' + clock(left()) + '</div>' + btn('frStop', 'Finish early', '', 'primary');
+  if (fr.step === 4) h = '<h2>Only this, for five minutes</h2><p>' + esc(fr.action) + '</p>' + (window.kzWhy ? window.kzWhy(fr.pur) : '') + '<div class="bigtime" id="frTime">' + clock(left()) + '</div>' + btn('frStop', 'Finish early', '', 'primary');
   if (fr.step === 5) h = '<h2>Did you start?</h2><div class="kzact">' + btn('frStarted', 'Yes, I started', '1', 'primary') + btn('frStarted', 'No', '0') + '</div>';
   if (fr.step === 6) h = '<h2>What happened?</h2><div class="chips">' + [['continue', 'I started and want to continue'], ['done', 'I completed the small action'], ['break', 'I need a break'], ['stuck', 'I am still stuck']].map(function (o) { return btn('frOut', o[1], o[0]); }).join('') + '</div>';
   $k('frBody').innerHTML = h;
@@ -2949,7 +2958,7 @@ document.addEventListener('click', function (e) {
   else if (act === 'frPill') openRescue();
   else if (act === 'fr1') { if (!v('frTask')) return; fr.task = v('frTask').slice(0, 200); fr.step = 2; keepFr(); paintRescue(); }
   else if (act === 'frWhy') { fr.why = id; fr.action = WHYS[id]; fr.step = 3; keepFr(); paintRescue(); }
-  else if (act === 'frGo') { fr.action = v('frAct') || fr.action; startTimer(); }
+  else if (act === 'frGo') { fr.action = v('frAct') || fr.action; gateRescue(); }
   else if (act === 'frAI') {
     var msg = $k('frMsg'), mine = fr; if (!navigator.onLine) { msg.textContent = 'Needs the internet. The step above works offline.'; return; }
     b.disabled = true; msg.textContent = 'Thinking…';
@@ -2961,11 +2970,11 @@ document.addEventListener('click', function (e) {
   else if (act === 'frStarted') { var s = kz().focus[fr.id]; if (s) s.started = id === '1'; if (id === '1') markStarted(fr.task); else if (s) s.secs = 0; fr.step = 6; keepFr(); kzSave(); paintRescue(); }
   else if (act === 'frOut') {
     var s2 = kz().focus[fr.id]; if (s2) s2.outcome = id; kzSave();
-    if (id === 'continue') startTimer();
+    if (id === 'continue') gateRescue();
     else if (id === 'stuck') { fr.step = 2; keepFr(); paintRescue(); }
     else { fr = null; keepFr(); closeRescue(); paintToday(); }
   }
-  else if (act === 'mStart' || act === 'hStart') { var k = act === 'mStart' ? 'mission' : 'hard'; setTask(k, 'started', Date.now()); paintTask(k); }
+  else if (act === 'mStart' || act === 'hStart') { var k = act === 'mStart' ? 'mission' : 'hard'; window.kzGate((day(tk)[k] || {}).t, function (th) { setTask(k, 'started', Date.now()); setTask(k, 'pur', th); paintTask(k); }); }
   else if (act === 'mDone' || act === 'hDone') { var k2 = act === 'mDone' ? 'mission' : 'hard', t = day(tk)[k2] || {}; setTask(k2, 'done', t.done ? 0 : Date.now()); paintTask(k2); }
   else if (act === 'mMove' || act === 'hMove') {
     var k3 = act === 'mMove' ? 'mission' : 'hard', cur = day(tk)[k3], nd = day(addDays(tk, 1), true);
@@ -3544,4 +3553,129 @@ body.calm *,body.calm *::before,body.calm *::after{animation:none!important;tran
 @keyframes kzDot{40%{transform:translateY(-5px);opacity:.5}}
 @keyframes kzFall{0%{opacity:1;transform:translateY(0) rotate(0)}100%{opacity:0;transform:translateY(90vh) rotate(540deg)}}
 </style>
+<!-- THE HATER -->
+<style>
+#hFab{position:fixed;left:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:40;width:52px;height:52px;border-radius:50%;border:2px solid #b6f23a;background:#17181a;font-size:26px}
+#hFab.due{animation:hb .8s infinite alternate}
+#hater{position:fixed;inset:0;z-index:90;background:#121315;color:#eee;overflow:auto;padding:calc(14px + env(safe-area-inset-top,0px)) 16px 40px;font:15px/1.45 system-ui,sans-serif}
+#hater>div{max-width:520px;margin:auto}
+#hater[hidden]{display:none}
+#hater button,#hater input,#hater select{font:inherit;color:#eee;background:#1f2123;border:1px solid #3a3d40;border-radius:8px;padding:9px 12px;margin:3px 2px}
+#hater input,#hater select{max-width:100%}
+#hater button.go{background:#b6f23a;color:#111;font-weight:700}
+#hater .row{border-top:1px solid #2c2e31;padding:10px 0}
+#hClock{font-size:64px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums;color:#b6f23a}
+#kzGate{box-sizing:border-box;width:min(520px,94vw);max-height:90vh;overflow:auto;background:#17181a;color:#eee;border:1px solid #b6f23a;border-radius:14px;padding:16px;font:15px/1.5 system-ui,sans-serif}
+#kzGate::backdrop{background:rgba(0,0,0,.8)}#kzGate[open]{animation:fin .4s}#kzGate p{white-space:pre-line}#kzGate .extra{border-top:1px solid #3a3d40;padding-top:10px}
+#kzGate button{font:inherit;color:#eee;background:#1f2123;border:1px solid #3a3d40;border-radius:8px;padding:10px 14px}#kzGate label{display:block;margin:12px 0}
+#kzGate [data-g=go]{background:#b6f23a;color:#111;font-weight:700}#kzGate button:disabled{opacity:.4}
+.kzwhy{font-size:13px;background:#1b1c1e;color:#cfd2cc;border-left:3px solid #b6f23a;padding:8px 10px;text-align:left}
+@media(prefers-reduced-motion:reduce){#kzGate{animation:none!important}}
+#hater progress{width:100%;accent-color:#b6f23a}
+#hFace{display:block;width:120px;margin:0 auto}
+#hSay{text-align:center;white-space:pre-line}
+.laugh #hFace{animation:hb .25s 10 alternate}.laugh .tear,.laugh .joy{opacity:1}.laugh .joy{animation:hb .4s 6 alternate}
+.tear,.joy{opacity:0}
+.smirk #hFace{transform:rotate(-6deg)}.smirk .eye{transform:scaleY(.5)}
+.watch .pupil{animation:look 4s infinite}
+.wow .eye{transform:scale(1.35)}
+.nod #hFace{animation:nod .5s 4 alternate}
+.eye{transform-box:fill-box;transform-origin:center}
+.still *{animation:none!important}
+#hWhy{white-space:pre-line;font-size:13px;background:#1b1c1e;border-left:3px solid #b6f23a;padding:8px 10px;color:#cfd2cc}
+#hater textarea{width:100%;box-sizing:border-box;min-height:180px;font:inherit;color:#eee;background:#1f2123;border:1px solid #3a3d40;border-radius:8px}
+#hater button:disabled{opacity:.4}.enter{animation:fin .6s}
+@keyframes fin{from{opacity:0}}@keyframes pop{from{transform:scale(.92)}}
+@keyframes hb{to{transform:translateY(-6px)}}@keyframes nod{to{transform:rotate(8deg)}}@keyframes look{30%{transform:translateX(-3px)}70%{transform:translateX(3px)}}
+@media(prefers-reduced-motion:reduce){#hater *,#hFab{animation:none!important}}
+</style>
+<button type="button" id="hFab" aria-label="Open The Hater">😂</button>
+<section id="hater" role="dialog" aria-label="The Hater" hidden></section>
+<script>
+(function(){
+var el=document.getElementById('hater'),fab=document.getElementById('hFab'),view='plan',mood='',say='';
+var THOUGHTS=["Pause for a moment.\nRemember the difficult situations you have survived.\nYou have another day, another opportunity and the ability to work towards your dreams.\nMany people wish they had the opportunities you have today.\nBe grateful. Honour this opportunity through your actions.", "This exact moment and this exact day will never come back.\nYou cannot buy it back tomorrow.\nDo not waste it worrying about the future.\nBe fully present in the action you are taking right now.", "Not everyone chooses to act with compassion, but you care about people.\nYou have a heart that wants to contribute to humanity.\nLet that care become real through your actions.\nThe work you do today may eventually make another person's life better.", "Look at what you are doing right now.\nDo you see the result of your current action?\nYour future is being built through the decisions and actions you take in the present.\nMake this task meaningful.", "Your life is an opportunity.\nYou have survived difficult days and reached another chance to improve yourself.\nDo not treat that opportunity casually.\nConvert your gratitude into disciplined action.", "Imagine the people you want to help one day.\nThey are not watching you to judge you.\nYour work, knowledge, character and effort are how you prepare to contribute to their lives.\nGive this task your best attention.", "You do not need to change the whole world today.\nYou only need to do the next meaningful action properly.\nOne task.\nOne moment.\nOne honest effort.\nBegin.", "Do not work mechanically.\nKnow why you are doing this task.\nObserve your attention.\nNotice when your mind wanders.\nGently return to the present action.\nGive your best available attention.", "Having a good heart is meaningful.\nBut your intentions become real through your actions.\nYour care for people, your dreams and your values deserve honest effort.\nLet this task be one expression of that care.", "Nobody else can live this moment for you.\nNobody else can complete this task on your behalf.\nThis opportunity is in your hands.\nTake responsibility and begin."];
+function list(){var a=H().p.thoughts;return a&&a.length?a:THOUGHTS}
+function thought(){return list()[(H().p.idx||0)%list().length]}
+var PERM='🙏 Remember how fortunate you are.\nYou have another day, another opportunity and the ability to work towards your dreams.\nThis exact moment will never return.\nYou have a heart that cares about humanity. Think about the people you want to help through your work.\nYour intentions become meaningful through your actions.\nLook at your current task. What result will it create?\nGive this moment your full available attention.';
+var dlg=document.createElement('dialog');dlg.id='kzGate';dlg.setAttribute('aria-label','Before you begin');document.body.appendChild(dlg);
+window.kzWhy=function(x){return x&&H().p.live?'<p class="kzwhy"><b>🙏 This moment will never return. Give it your full attention, for the people you want to help.</b><br>'+esc(x.replace(/\n/g,' '))+'</p>':''};
+setTimeout(function(){paintToday();if(fr&&fr.step===4)paintRescue()});
+window.kzGate=function(name,go){
+if(!H().p.gate)return go(H().p.live?thought():'');
+if(dlg.open)return;
+dlg.innerHTML='<h2>Before you begin</h2><p><b>'+esc(name)+'</b></p><p class="perm">'+esc(PERM)+'</p><p class="extra">'+esc(thought())+'</p><button type="button" data-g="next">Next Thought ↻</button><label><input type="checkbox"> I AM PRESENT. I WILL GIVE THIS TASK MY FULL AVAILABLE ATTENTION.</label><button type="button" data-g="go" disabled>Start</button> <button type="button" data-g="no">Cancel</button>';
+var box=dlg.querySelector('input'),ok=dlg.querySelector('[data-g=go]');box.onchange=function(){ok.disabled=!box.checked};
+dlg.onclick=function(e){var a=e.target.getAttribute('data-g');
+if(a==='next'){H().p.idx=((H().p.idx||0)+1)%list().length;dlg.querySelector('.extra').textContent=thought();box.checked=false;ok.disabled=true;kzSave()}
+if(a==='no')dlg.close();
+if(a==='go'&&box.checked){var th=thought();if(H().p.rot&&list().length>1)H().p.idx=((H().p.idx||0)+1+Math.floor(Math.random()*(list().length-1)))%list().length;dlg.close();go(th);kzSave()}};
+dlg.showModal();dlg.scrollTop=0};
+function H(){if(!isObj(S.hater))S.hater={};if(!isObj(S.hater.t))S.hater.t={};if(!isObj(S.hater.p))S.hater.p={brutal:1,anim:1,mem:1,quiet:0,age:''};['gate','live','rot'].forEach(function(k){if(S.hater.p[k]===undefined)S.hater.p[k]=1});return S.hater}
+function all(){return Object.keys(H().t).map(function(k){return H().t[k]})}
+function day(n){var d=new Date();d.setDate(d.getDate()+(n||0));return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function run(){return all().filter(function(t){return t.st==='run'||t.st==='pause'})[0]}
+function secs(t){return Math.floor(((t.ms||0)+(t.st==='run'?Date.now()-t.since:0))/1000)}
+function clock(s){s=Math.abs(s);return (s>=3600?Math.floor(s/3600)+':':'')+pad(Math.floor(s/60)%60)+':'+pad(s%60)}
+function hm(s){return Math.floor(s/3600)+'h '+Math.round(s%3600/60)+'m'}
+function due(){var n=new Date(),now=pad(n.getHours())+':'+pad(n.getMinutes());return all().filter(function(t){return t.st==='new'&&(t.date<day()||t.date===day()&&t.time&&t.time<=now)})}
+function speak(m,nice,brutal){mood=m;say=H().p.brutal?brutal:nice}
+function keep(){kzSave();paint()}
+function face(){return '<svg id="hFace" viewBox="0 0 120 110" aria-hidden="true"><circle cx="60" cy="58" r="46" fill="#26282b" stroke="#b6f23a" stroke-width="2"/><path d="M28 33l24 10M92 27L68 43" stroke="#b6f23a" stroke-width="5" stroke-linecap="round"/><g class="eye"><ellipse cx="43" cy="52" rx="9" ry="8" fill="#fff"/><circle class="pupil" cx="44" cy="53" r="4"/></g><g class="eye"><ellipse cx="77" cy="50" rx="9" ry="8" fill="#fff"/><circle class="pupil" cx="76" cy="51" r="4"/></g>'+(mood==='wow'?'<ellipse cx="60" cy="80" rx="11" ry="15" fill="#000"/>':mood==='laugh'?'<path d="M32 70q28 46 56-3q-28 12-56 3z" fill="#000" stroke="#b6f23a"/>':'<path d="M36 76q24 20 50-6" fill="none" stroke="#b6f23a" stroke-width="4"/>')+'<path class="tear" d="M30 60q-12 16 0 16t0-16M90 58q-12 16 0 16t0-16" fill="#7cc8ff"/><text class="joy" x="94" y="24" font-size="24">😂</text></svg>'}
+function btn(a,label,id,go){return '<button type="button" data-a="'+a+'" data-id="'+(id||'')+'"'+(go?' class="go"':'')+'>'+label+'</button>'}
+function med(a){a.sort();return a.length?a[Math.floor(a.length/2)]:'not enough data'}
+function top(list,f){var c={},b='',n=0;list.forEach(function(t){var k=f(t);if(k){c[k]=(c[k]||0)+1;if(c[k]>n){n=c[k];b=k}}});return b?b+' ('+n+')':'not enough data'}
+function stats(from,to){var r={n:0,started:0,done:0,part:0,post:0,drop:0,excused:0,plan:0,act:0,ontime:0};all().forEach(function(t){
+var moved=(t.dodge||[]).filter(function(d){return d>=from&&d<=to}).length;r.post+=moved;r.n+=moved;
+(t.log||[]).forEach(function(l){if(l[0]>=from&&l[0]<=to)r.act+=l[1]});
+if(t.date<from||t.date>to)return;if(t.st==='excused'){r.excused++;return}r.n++;r.plan+=t.min*60;
+if(t.first){r.started++;if(t.ontime)r.ontime++}if(t.st==='done')r.done++;if(t.st==='part')r.part++;if(t.st==='drop')r.drop++});
+r.score=r.n?Math.round(100*(r.done+r.part/2)/r.n):null;return r}
+function report(name,len){var a=stats(day(1-len),day()),b=stats(day(1-2*len),day(-len));
+if(!a.n&&!a.act)return '<div class="row"><b>'+name+'</b><br>Nothing recorded yet.</div>';
+var line=a.score===null?'':a.score>=80?'Annoying. You did what you said.':a.done+' of '+a.n+' finished. '+(H().p.brutal?'Fewer promises, keep more of them.':'Plan a little less next time.');
+return '<div class="row"><b>'+name+': '+(a.score===null?'–':a.score+'%')+'</b>'+(b.score===null?'':' (before: '+b.score+'%)')+'<br>Planned '+a.n+', started '+a.started+', on time '+a.ontime+'<br>Completed '+a.done+', partial '+a.part+', postponed '+a.post+', abandoned '+a.drop+', excused '+a.excused+'<br>Focus: '+hm(a.act)+' of '+hm(a.plan)+' planned<br><i>'+line+'</i></div>'}
+function memory(){var T=all(),done=T.filter(function(t){return t.st==='done'}),worst=T.filter(function(t){return (t.dodge||[]).length>1}).map(function(t){return esc(t.name)+' ×'+t.dodge.length}),ran=T.filter(function(t){return t.first});
+return 'Repeatedly postponed: '+(worst.join(', ')||'none')+'<br>Usual start: '+med(ran.map(function(t){return new Date(t.first).toTimeString().slice(0,5)}))+'<br>Usual session: '+(ran.length?hm(ran.reduce(function(s,t){return s+(t.ms||0)/1000},0)/ran.length):'not enough data')+'<br>Most completions: '+top(done,function(t){if(!t.first)return '';var h=new Date(t.first).getHours();return h<12?'morning':h<17?'afternoon':'evening'})+'<br>Often finished: '+top(done,function(t){return esc(t.name)})+'<br>Often unfinished: '+top(T.filter(function(t){return t.st==='part'}),function(t){return esc(t.name)})+'<br>Most abandoned category: '+top(T.filter(function(t){return t.st==='drop'}),function(t){return esc(t.cat)})+'<br>Challenges: '+T.filter(function(t){return t.c}).length+', proved wrong: '+done.filter(function(t){return t.c}).length}
+function paint(){var p=H().p,t=run(),h='<div class="'+mood+(p.anim?'':' still')+'">';
+if(view==='focus'&&t){var sub=t.sub||[],n=sub.filter(function(x){return x.d}).length;
+h+=(p.quiet?'':face()+'<p id="hSay">'+esc(say)+'</p>')+'<h2>'+esc(t.name)+'</h2><div id="hClock"></div><p id="hInfo"></p>'+window.kzWhy(t.why)+'<progress id="hBar" max="1"></progress>'+(sub.length?'<p>Subtasks '+n+'/'+sub.length+'</p>'+sub.map(function(x,i){return btn('sub',(x.d?'✓ ':'○ ')+esc(x.n),i)}).join(''):'')+'<p>'+btn('pause',t.st==='run'?'Pause':'Resume',t.id,1)+btn('end','End task',t.id)+btn('full','Fullscreen')+btn('close','Exit focus')+'</p>'}
+else if(view==='end'&&t){h+=face()+'<h2>'+esc(t.name)+'</h2><p>Be honest. What happened?</p><p><label>Do you see the result of your present action? (optional)<br><input id="hRef" placeholder="What did this focused effort produce?" style="width:100%"></label></p>'+btn('out','Completed','done',1)+btn('out','Partly done','part')+btn('out','Abandoned','drop')+btn('out','Stopped: sick / emergency','excused')+btn('back','Back')}
+else if(view==='review'){h+=btn('plan','← Plan')+report('Today',1)+report('Last 7 days',7)+report('Last 30 days',30)+'<p>Score = (completed + half of partial) ÷ planned. Each postponement counts as planned and missed. Excused and rescheduled tasks do not count.</p>'}
+else if(view==='mem'){h+=btn('plan','← Plan')+'<h3>What The Hater knows</h3>'+(p.mem?'<p>'+memory()+'</p>':'<p>Memory is off. No patterns are used.</p>')+'<h3>Settings</h3>'+[['brutal','Brutal honesty'],['anim','Animation'],['mem','Hater memory'],['quiet','Distraction-free'],['gate','Pre-task focus check'],['live','Live focus reminder'],['rot','Rotate thoughts']].map(function(s){return btn('set',s[1]+': '+(p[s[0]]?'on':'off'),s[0])}).join('')+'<p><label>Age for reminders (optional) <input id="hAge" type="number" value="'+esc(String(p.age||''))+'"></label></p><h3>Purpose statements</h3><p>Separate each one with a line containing only ---</p><textarea id="hTh" aria-label="Purpose statements">'+esc(list().join('\n---\n'))+'</textarea>'+btn('restore','Restore original statements')+'<h3>History</h3>'+all().map(function(x){return '<div class="row">'+x.date+' '+esc(x.name)+(x.note?'<br><i>'+esc(x.note)+'</i>':'')+' '+btn('del','Delete',x.id)+'</div>'}).join('')+btn('wipe','Reset all history')}
+else{h+=btn('close','✕ Close')+btn('review','Reviews')+btn('mem','Memory & settings')+face()+'<p id="hSay">'+esc(say||'Make a plan. Then prove you meant it.')+'</p>'+(t?btn('resume','Return to '+esc(t.name),t.id,1):'')+
+'<h3>Battle plan</h3><input id="hN" placeholder="Task"> <input id="hC" placeholder="Category (optional)"> <input id="hS" placeholder="Subtasks, comma separated"><br><input id="hD" type="date" value="'+day()+'" aria-label="Date"><input id="hT" type="time" aria-label="Start time"><input id="hM" type="number" min="1" value="25" aria-label="Minutes" style="width:80px"> min '+btn('add','Add task','',1)+
+all().filter(function(x){return x.st==='new'&&x.date<=day(1)||x.date===day()&&x!==t}).sort(function(a,b){return (a.date+a.time).localeCompare(b.date+b.time)}).map(function(x){return '<div class="row"><b>'+esc(x.name)+'</b><br>'+x.date+' '+(x.time||'any time')+', '+x.min+' min'+(x.st==='new'?'<br>'+btn('start','Start',x.id,1)+btn('post','Postpone to tomorrow',x.id)+btn('move','Reschedule (valid reason)',x.id)+btn('rest','Excuse (rest / sick)',x.id):' · '+({done:'completed',part:'partly done',drop:'abandoned',excused:'excused'}[x.st]||'running'))+'</div>'}).join('')}
+el.innerHTML=h+'</div>';tick()}
+function tick(){var d=due();fab.classList.toggle('due',!!d.length&&!!H().p.anim);var t=run(),c=document.getElementById('hClock');if(!c||!t)return;var s=secs(t),left=t.min*60-s;c.textContent=clock(s);document.getElementById('hInfo').textContent='Planned '+t.min+' min · '+(left>=0?clock(left)+' remaining':clock(left)+' overtime');var sub=t.sub||[];document.getElementById('hBar').value=sub.length?sub.filter(function(x){return x.d}).length/sub.length:Math.min(1,s/(t.min*60))}
+function stop(t){if(t.st==='run'){var s=(Date.now()-t.since)/1000;t.ms=(t.ms||0)+s*1000;(t.log=t.log||[]).push([day(),Math.round(s)])}}
+function open(){el.hidden=false;var d=due()[0];if(run())view='focus';else{view='plan';if(d){var age=H().p.age;speak('laugh','"'+d.name+'" is waiting. Ready?','HAHAHA 😂 Look who’s back!\n"'+d.name+'" has waited longer than your excuses have worked.'+(age?'\nYou’re '+age+'. Time is moving.':'')+'\nSTART IT!')}}paint()}
+function val(id){return document.getElementById(id).value.trim()}
+fab.onclick=open;
+el.addEventListener('change',function(e){if(e.target.id==='hTh'){H().p.thoughts=e.target.value.split(/^\s*---\s*$/m).map(function(x){return x.trim()}).filter(Boolean);H().p.idx=0;kzSave()}if(e.target.id==='hAge'){H().p.age=e.target.value;kzSave()}});
+el.addEventListener('click',function(e){var b=e.target.closest('[data-a]');if(!b)return;var a=b.dataset.a,id=b.dataset.id,T=H().t,t=T[id],r=run();
+if(a==='restore'){delete H().p.thoughts;H().p.idx=0;return keep()}
+if(a==='close'){if(view==='focus'){view='plan';return paint()}el.hidden=true;return}
+if(a==='plan'||a==='review'||a==='mem'){view=a;mood='';return paint()}
+if(a==='resume'||a==='back'){view='focus';return paint()}
+if(a==='full'){if(el.requestFullscreen)el.requestFullscreen();return}
+if(a==='add'){if(!val('hN'))return;var i=newId();T[i]={id:i,name:val('hN'),cat:val('hC'),date:val('hD')||day(),time:val('hT'),min:Math.max(1,+val('hM')||25),st:'new',sub:val('hS').split(',').filter(function(x){return x.trim()}).map(function(x){return {n:x.trim()}})};say='';return keep()}
+if(a==='start'){if(r){speak('smirk','Finish the current task first.','One task at a time, hero.');return paint()}return window.kzGate(t.name,function(th){var t=H().t[id];if(!t||run())return;if(H().p.gate)t.ack=Date.now();t.why=th;t.st='run';t.since=Date.now();if(!t.first){t.first=Date.now();var x=new Date(t.date+'T'+(t.time||'23:59'));t.ontime=Date.now()<=x.getTime()+600000?1:0}t.date=day();t.c=1;view='focus';speak('smirk','Good. You’ve started.','Oh, finally. Let’s see how long this motivation lasts.');keep();el.firstChild.classList.add('enter');setTimeout(function(){if(run()&&view==='focus'){speak('watch','Stay with it.','Don’t get distracted. I’m watching.');paint()}},6000)})}
+if(a==='pause'){if(t.st==='run'){stop(t);t.st='pause';speak('smirk','Paused.','A break, or an escape? Be honest.')}else{t.st='run';t.since=Date.now();speak('watch','Back to it.','Welcome back. Still watching.')}return keep()}
+if(a==='sub'){r.sub[+id].d=!r.sub[+id].d;return keep()}
+if(a==='end'){stop(t);t.st='pause';view='end';return keep()}
+if(a==='out'){var late=(r.dodge||[]).length;r.st=id;r.note=val('hRef');view='plan';var wins=all().filter(function(x){return x.st==='done'&&x.date===day()}).length,next=all().filter(function(x){return x.st==='new'&&x.date===day()}).sort(function(a,b){return a.time.localeCompare(b.time)})[0];
+if(id==='done'){if(wins>=3)speak('nod','Excellent work today.','Alright. Respect. You’re getting harder to defeat.');else if(late&&H().p.mem)speak('wow','You finally did it.','Finally! Was that really so difficult? 😂');else speak('wow','Done. Well done.','WHAT?! YOU FINISHED?\nI thought you’d postpone it again.')}else if(id==='excused'){mood='';say='Fair. Look after yourself.'}else speak('smirk','Recorded honestly. Next one.','Not finished. Noted. The next one is your chance to argue.');
+if(next&&id!=='excused')say+=(id==='done'?'\nOne task completed. Ready for the next one?':'')+'\nNext: '+next.name+(next.time?' at '+next.time:'');return keep()}
+if(a==='post'){(t.dodge=t.dodge||[]).push(t.date<day()?t.date:day());t.date=day(1);t.c=1;var n=t.dodge.length;if(H().p.mem&&n>1)speak('laugh',t.name+' has moved '+n+' times. Try a smaller step.','😂😂 AGAIN?! '+n+' postponements of "'+t.name+'".\nIs scheduling it your new hobby?');else speak('laugh','Moved to tomorrow.','😂 Another day, another postponement.');return keep()}
+if(a==='move'){var w=prompt('New date (YYYY-MM-DD)',day(1));if(!/^\d{4}-\d\d-\d\d$/.test(w||''))return;t.date=w;mood='';say='Rescheduled.';return keep()}
+if(a==='rest'){t.st='excused';mood='';say='Rest is allowed. No penalty.';return keep()}
+if(a==='set'){H().p[id]=H().p[id]?0:1;return keep()}
+if(a==='del'&&confirm('Delete this task from history?')){delete T[id];return keep()}
+if(a==='wipe'&&confirm('Erase all Hater history?')){H().t={};say='';return keep()}
+});
+var oldNotify=window.notify;if(oldNotify)window.notify=function(){if(H().p.quiet&&run()&&run().st==='run')return;return oldNotify.apply(this,arguments)};
+setInterval(tick,1000);tick();
+})();
+</script>
 </body></html>
