@@ -572,6 +572,11 @@ body.rescuing{overflow:hidden}
       <button type="button" data-kz="pAdd">Make this promise</button>
       <div class="msg" id="prmMsg" role="status"></div>
     </section>
+  <section class="panel" id="haterCard" aria-labelledby="haterName">
+    <span id="haterFace"></span>
+    <div><h2 id="haterName">The Hater</h2><p>Your personal discipline rival.</p><p><q>Make a plan. Then prove you meant it.</q></p></div>
+    <button type="button" id="haterGo">😂 Open Battle Plan</button>
+  </section>
   <section class="panel" id="todayPanel">
     <div class="tphead"><h2>Today's checklist</h2><span id="todayDate"></span></div>
     <div class="tcount"><span id="todayCount"></span><span class="mini" id="todayBar" role="progressbar" aria-label="Today's progress" aria-valuemin="0" aria-valuemax="100"><i style="width:0%"></i></span></div>
@@ -888,6 +893,7 @@ function renderToday() {
   bar.firstElementChild.style.width = p + '%';
   document.getElementById('todayList').innerHTML = h || '<p class="hint">No habits yet. Use Edit habits to add one.</p>';
   decorateToday();
+  if (window.kzHabits) window.kzHabits();
 }
 function setTime(t) {
   var hb = S.habits.filter(function (x) { return x.id === t.getAttribute('data-t'); })[0]; if (!hb) return;
@@ -1017,13 +1023,14 @@ document.getElementById('btnRestore').addEventListener('click', function () {
     if (o.mindset === undefined) o.mindset = S.mindset;
     if (o.jarvis === undefined) o.jarvis = S.jarvis;
     if (o.pins === undefined) o.pins = S.pins;
+    if (o.ritual === undefined) o.ritual = S.ritual;
     if (o.favs === undefined) o.favs = S.favs;
     if (o.mindChats === undefined) o.mindChats = S.mindChats;
     if (o.solutions === undefined) o.solutions = S.solutions;
     if (o.extraTitle === undefined && S.extraTitle) o.extraTitle = S.extraTitle;
     if (o.noteTitles === undefined) o.noteTitles = S.noteTitles;
     if (isObj(o.notes)) ['extra1', 'extra2'].forEach(function (k) { if (o.notes[k] === undefined) o.notes[k] = S.notes[k]; });
-    ['sarathiRecent', 'karmaRecent', 'sthita', 'sarathi_master_memory', 'chatViewFrom', 'kz'].forEach(function (k) { if (o[k] === undefined && S[k] !== undefined) o[k] = S[k]; });
+    ['sarathiRecent', 'karmaRecent', 'sthita', 'sarathi_master_memory', 'chatViewFrom', 'kz', 'hater'].forEach(function (k) { if (o[k] === undefined && S[k] !== undefined) o[k] = S[k]; });
     if (S.chatWiped) o.chatWiped = Math.max(S.chatWiped, o.chatWiped || 0);
     var past = isObj(o.sarathiArchive) ? o.sarathiArchive : {}; delete o.sarathiArchive;
     fixData(o);
@@ -3360,7 +3367,7 @@ function paintMotion() { document.body.classList.toggle('calm', calm()); }
   // The rescue button stays with today's priorities.
   var prio = $k('prioPanel'); prio.appendChild(who.querySelector('.rescuebtn'));
   var stats = $k('statPanel');
-  [hero, prio, $k('todayPanel'), mission, hard, by('prmText'), fold(stats, 'Streaks and consistency'), fold(review, 'Evening reflection'), fold(who, 'Who I am')].forEach(function (el) { if (el) home.appendChild(el); });
+  [hero, prio, $k('haterCard'), $k('todayPanel'), mission, hard, by('prmText'), fold(stats, 'Streaks and consistency'), fold(review, 'Evening reflection'), fold(who, 'Who I am')].forEach(function (el) { if (el) home.appendChild(el); });
 })();
 on('hSearch', 'input', function () { hQuery = this.value.trim().toLowerCase(); paintHabits(); });
 segment('hSeg', function (v) { hFilter = v; paintHabits(); });
@@ -3555,8 +3562,6 @@ body.calm *,body.calm *::before,body.calm *::after{animation:none!important;tran
 </style>
 <!-- THE HATER -->
 <style>
-#hFab{position:fixed;left:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:40;width:52px;height:52px;border-radius:50%;border:2px solid #b6f23a;background:#17181a;font-size:26px}
-#hFab.due{animation:hb .8s infinite alternate}
 #hater{position:fixed;inset:0;z-index:90;background:#121315;color:#eee;overflow:auto;padding:calc(14px + env(safe-area-inset-top,0px)) 16px 40px;font:15px/1.45 system-ui,sans-serif}
 #hater>div{max-width:520px;margin:auto}
 #hater[hidden]{display:none}
@@ -3587,13 +3592,12 @@ body.calm *,body.calm *::before,body.calm *::after{animation:none!important;tran
 #hater button:disabled{opacity:.4}.enter{animation:fin .6s}
 @keyframes fin{from{opacity:0}}@keyframes pop{from{transform:scale(.92)}}
 @keyframes hb{to{transform:translateY(-6px)}}@keyframes nod{to{transform:rotate(8deg)}}@keyframes look{30%{transform:translateX(-3px)}70%{transform:translateX(3px)}}
-@media(prefers-reduced-motion:reduce){#hater *,#hFab{animation:none!important}}
+@media(prefers-reduced-motion:reduce){#hater *,#haterCard *{animation:none!important}}
 </style>
-<button type="button" id="hFab" aria-label="Open The Hater">😂</button>
 <section id="hater" role="dialog" aria-label="The Hater" hidden></section>
 <script>
 (function(){
-var el=document.getElementById('hater'),fab=document.getElementById('hFab'),view='plan',mood='',say='';
+var el=document.getElementById('hater'),card=document.getElementById('haterCard'),view='plan',mood='',say='',pass=0;
 var THOUGHTS=["Pause for a moment.\nRemember the difficult situations you have survived.\nYou have another day, another opportunity and the ability to work towards your dreams.\nMany people wish they had the opportunities you have today.\nBe grateful. Honour this opportunity through your actions.", "This exact moment and this exact day will never come back.\nYou cannot buy it back tomorrow.\nDo not waste it worrying about the future.\nBe fully present in the action you are taking right now.", "Not everyone chooses to act with compassion, but you care about people.\nYou have a heart that wants to contribute to humanity.\nLet that care become real through your actions.\nThe work you do today may eventually make another person's life better.", "Look at what you are doing right now.\nDo you see the result of your current action?\nYour future is being built through the decisions and actions you take in the present.\nMake this task meaningful.", "Your life is an opportunity.\nYou have survived difficult days and reached another chance to improve yourself.\nDo not treat that opportunity casually.\nConvert your gratitude into disciplined action.", "Imagine the people you want to help one day.\nThey are not watching you to judge you.\nYour work, knowledge, character and effort are how you prepare to contribute to their lives.\nGive this task your best attention.", "You do not need to change the whole world today.\nYou only need to do the next meaningful action properly.\nOne task.\nOne moment.\nOne honest effort.\nBegin.", "Do not work mechanically.\nKnow why you are doing this task.\nObserve your attention.\nNotice when your mind wanders.\nGently return to the present action.\nGive your best available attention.", "Having a good heart is meaningful.\nBut your intentions become real through your actions.\nYour care for people, your dreams and your values deserve honest effort.\nLet this task be one expression of that care.", "Nobody else can live this moment for you.\nNobody else can complete this task on your behalf.\nThis opportunity is in your hands.\nTake responsibility and begin."];
 function list(){var a=H().p.thoughts;return a&&a.length?a:THOUGHTS}
 function thought(){return list()[(H().p.idx||0)%list().length]}
@@ -3611,8 +3615,9 @@ if(a==='next'){H().p.idx=((H().p.idx||0)+1)%list().length;dlg.querySelector('.ex
 if(a==='no')dlg.close();
 if(a==='go'&&box.checked){var th=thought();if(H().p.rot&&list().length>1)H().p.idx=((H().p.idx||0)+1+Math.floor(Math.random()*(list().length-1)))%list().length;dlg.close();go(th);kzSave()}};
 dlg.showModal();dlg.scrollTop=0};
-function H(){if(!isObj(S.hater))S.hater={};if(!isObj(S.hater.t))S.hater.t={};if(!isObj(S.hater.p))S.hater.p={brutal:1,anim:1,mem:1,quiet:0,age:''};['gate','live','rot'].forEach(function(k){if(S.hater.p[k]===undefined)S.hater.p[k]=1});return S.hater}
-function all(){return Object.keys(H().t).map(function(k){return H().t[k]})}
+function H(){if(!isObj(S.hater))S.hater={};if(!isObj(S.hater.t))S.hater.t={};if(!isObj(S.hater.p))S.hater.p={brutal:1,anim:1,mem:1,quiet:0,age:''};['gate','live','rot','fb'].forEach(function(k){if(S.hater.p[k]===undefined)S.hater.p[k]=1});return S.hater}
+function all(){return Object.keys(H().t).map(function(k){return H().t[k]}).filter(function(t){return !(t.src&&t.src.k==='habit'&&t.st==='new'&&!t.first&&t.date<day())})}
+window.kzFace=function(m){var old=mood;mood=m;var f=face().replace('id="hFace"','class="kzface '+m+'"');mood=old;return f};
 function day(n){var d=new Date();d.setDate(d.getDate()+(n||0));return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
 function run(){return all().filter(function(t){return t.st==='run'||t.st==='pause'})[0]}
 function secs(t){return Math.floor(((t.ms||0)+(t.st==='run'?Date.now()-t.since:0))/1000)}
@@ -3628,7 +3633,7 @@ function top(list,f){var c={},b='',n=0;list.forEach(function(t){var k=f(t);if(k)
 function stats(from,to){var r={n:0,started:0,done:0,part:0,post:0,drop:0,excused:0,plan:0,act:0,ontime:0};all().forEach(function(t){
 var moved=(t.dodge||[]).filter(function(d){return d>=from&&d<=to}).length;r.post+=moved;r.n+=moved;
 (t.log||[]).forEach(function(l){if(l[0]>=from&&l[0]<=to)r.act+=l[1]});
-if(t.date<from||t.date>to)return;if(t.st==='excused'){r.excused++;return}r.n++;r.plan+=t.min*60;
+if(t.date<from||t.date>to||t.src&&t.src.k==='habit'&&!t.first)return;if(t.st==='excused'){r.excused++;return}r.n++;r.plan+=t.min*60;
 if(t.first){r.started++;if(t.ontime)r.ontime++}if(t.st==='done')r.done++;if(t.st==='part')r.part++;if(t.st==='drop')r.drop++});
 r.score=r.n?Math.round(100*(r.done+r.part/2)/r.n):null;return r}
 function report(name,len){var a=stats(day(1-len),day()),b=stats(day(1-2*len),day(-len));
@@ -3641,17 +3646,18 @@ function paint(){var p=H().p,t=run(),h='<div class="'+mood+(p.anim?'':' still')+
 if(view==='focus'&&t){var sub=t.sub||[],n=sub.filter(function(x){return x.d}).length;
 h+=(p.quiet?'':face()+'<p id="hSay">'+esc(say)+'</p>')+'<h2>'+esc(t.name)+'</h2><div id="hClock"></div><p id="hInfo"></p>'+window.kzWhy(t.why)+'<progress id="hBar" max="1"></progress>'+(sub.length?'<p>Subtasks '+n+'/'+sub.length+'</p>'+sub.map(function(x,i){return btn('sub',(x.d?'✓ ':'○ ')+esc(x.n),i)}).join(''):'')+'<p>'+btn('pause',t.st==='run'?'Pause':'Resume',t.id,1)+btn('end','End task',t.id)+btn('full','Fullscreen')+btn('close','Exit focus')+'</p>'}
 else if(view==='end'&&t){h+=face()+'<h2>'+esc(t.name)+'</h2><p>Be honest. What happened?</p><p><label>Do you see the result of your present action? (optional)<br><input id="hRef" placeholder="What did this focused effort produce?" style="width:100%"></label></p>'+btn('out','Completed','done',1)+btn('out','Partly done','part')+btn('out','Abandoned','drop')+btn('out','Stopped: sick / emergency','excused')+btn('back','Back')}
-else if(view==='review'){h+=btn('plan','← Plan')+report('Today',1)+report('Last 7 days',7)+report('Last 30 days',30)+'<p>Score = (completed + half of partial) ÷ planned. Each postponement counts as planned and missed. Excused and rescheduled tasks do not count.</p>'}
-else if(view==='mem'){h+=btn('plan','← Plan')+'<h3>What The Hater knows</h3>'+(p.mem?'<p>'+memory()+'</p>':'<p>Memory is off. No patterns are used.</p>')+'<h3>Settings</h3>'+[['brutal','Brutal honesty'],['anim','Animation'],['mem','Hater memory'],['quiet','Distraction-free'],['gate','Pre-task focus check'],['live','Live focus reminder'],['rot','Rotate thoughts']].map(function(s){return btn('set',s[1]+': '+(p[s[0]]?'on':'off'),s[0])}).join('')+'<p><label>Age for reminders (optional) <input id="hAge" type="number" value="'+esc(String(p.age||''))+'"></label></p><h3>Purpose statements</h3><p>Separate each one with a line containing only ---</p><textarea id="hTh" aria-label="Purpose statements">'+esc(list().join('\n---\n'))+'</textarea>'+btn('restore','Restore original statements')+'<h3>History</h3>'+all().map(function(x){return '<div class="row">'+x.date+' '+esc(x.name)+(x.note?'<br><i>'+esc(x.note)+'</i>':'')+' '+btn('del','Delete',x.id)+'</div>'}).join('')+btn('wipe','Reset all history')}
+else if(view==='review'){h+=btn('plan','← Plan')+(window.kzEffort?window.kzEffort():'')+report('Today',1)+report('Last 7 days',7)+report('Last 30 days',30)+'<p>Score = (completed + half of partial) ÷ planned. Each postponement counts as planned and missed. Excused and rescheduled tasks do not count.</p>'}
+else if(view==='mem'){h+=btn('plan','← Plan')+'<h3>What The Hater knows</h3>'+(p.mem?'<p>'+memory()+'</p>':'<p>Memory is off. No patterns are used.</p>')+'<h3>Settings</h3>'+[['brutal','Brutal honesty'],['anim','Animation'],['mem','Hater memory'],['quiet','Distraction-free'],['gate','Pre-task focus check'],['live','Live focus reminder'],['rot','Rotate thoughts'],['fb','Effort check-in']].map(function(s){return btn('set',s[1]+': '+(p[s[0]]?'on':'off'),s[0])}).join('')+'<p><label>Age for reminders (optional) <input id="hAge" type="number" value="'+esc(String(p.age||''))+'"></label></p><h3>Purpose statements</h3><p>Separate each one with a line containing only ---</p><textarea id="hTh" aria-label="Purpose statements">'+esc(list().join('\n---\n'))+'</textarea>'+btn('restore','Restore original statements')+'<h3>History</h3>'+all().map(function(x){return '<div class="row">'+x.date+' '+esc(x.name)+(x.note?'<br><i>'+esc(x.note)+'</i>':'')+' '+btn('del','Delete',x.id)+'</div>'}).join('')+btn('wipe','Reset all history')}
 else{h+=btn('close','✕ Close')+btn('review','Reviews')+btn('mem','Memory & settings')+face()+'<p id="hSay">'+esc(say||'Make a plan. Then prove you meant it.')+'</p>'+(t?btn('resume','Return to '+esc(t.name),t.id,1):'')+
 '<h3>Battle plan</h3><input id="hN" placeholder="Task"> <input id="hC" placeholder="Category (optional)"> <input id="hS" placeholder="Subtasks, comma separated"><br><input id="hD" type="date" value="'+day()+'" aria-label="Date"><input id="hT" type="time" aria-label="Start time"><input id="hM" type="number" min="1" value="25" aria-label="Minutes" style="width:80px"> min '+btn('add','Add task','',1)+
-all().filter(function(x){return x.st==='new'&&x.date<=day(1)||x.date===day()&&x!==t}).sort(function(a,b){return (a.date+a.time).localeCompare(b.date+b.time)}).map(function(x){return '<div class="row"><b>'+esc(x.name)+'</b><br>'+x.date+' '+(x.time||'any time')+', '+x.min+' min'+(x.st==='new'?'<br>'+btn('start','Start',x.id,1)+btn('post','Postpone to tomorrow',x.id)+btn('move','Reschedule (valid reason)',x.id)+btn('rest','Excuse (rest / sick)',x.id):' · '+({done:'completed',part:'partly done',drop:'abandoned',excused:'excused'}[x.st]||'running'))+'</div>'}).join('')}
+all().filter(function(x){return x.st==='new'&&x.date<=day(1)||x.date===day()&&x!==t}).sort(function(a,b){return (a.date+a.time).localeCompare(b.date+b.time)}).map(function(x){return '<div class="row">'+window.kzFace(x.st==='done'?'wow':x.date<day()?'laugh':'smirk')+'<b>'+esc(x.name)+'</b><br>'+x.date+' '+(x.time||'any time')+', '+x.min+' min'+(x.st==='new'?'<br>'+btn('start','Start',x.id,1)+btn('post','Postpone to tomorrow',x.id)+btn('move','Reschedule (valid reason)',x.id)+btn('rest','Excuse (rest / sick)',x.id):' · '+({done:'completed',part:'partly done',drop:'abandoned',excused:'excused'}[x.st]||'running'))+'</div>'}).join('')}
 el.innerHTML=h+'</div>';tick()}
-function tick(){var d=due();fab.classList.toggle('due',!!d.length&&!!H().p.anim);var t=run(),c=document.getElementById('hClock');if(!c||!t)return;var s=secs(t),left=t.min*60-s;c.textContent=clock(s);document.getElementById('hInfo').textContent='Planned '+t.min+' min · '+(left>=0?clock(left)+' remaining':clock(left)+' overtime');var sub=t.sub||[];document.getElementById('hBar').value=sub.length?sub.filter(function(x){return x.d}).length/sub.length:Math.min(1,s/(t.min*60))}
+function tick(){var d=due(),t=run(),c=document.getElementById('hClock'),go=document.getElementById('haterGo'),label=t?'⏱ Return to focus':'😂 Open Battle Plan';card.classList.toggle('due',!!d.length&&!!H().p.anim);if(go.textContent!==label)go.textContent=label;if(!c||!t)return;var s=secs(t),left=t.min*60-s;c.textContent=clock(s);document.getElementById('hInfo').textContent='Planned '+t.min+' min · '+(left>=0?clock(left)+' remaining':clock(left)+' overtime');var sub=t.sub||[];document.getElementById('hBar').value=sub.length?sub.filter(function(x){return x.d}).length/sub.length:Math.min(1,s/(t.min*60))}
 function stop(t){if(t.st==='run'){var s=(Date.now()-t.since)/1000;t.ms=(t.ms||0)+s*1000;(t.log=t.log||[]).push([day(),Math.round(s)])}}
 function open(){el.hidden=false;var d=due()[0];if(run())view='focus';else{view='plan';if(d){var age=H().p.age;speak('laugh','"'+d.name+'" is waiting. Ready?','HAHAHA 😂 Look who’s back!\n"'+d.name+'" has waited longer than your excuses have worked.'+(age?'\nYou’re '+age+'. Time is moving.':'')+'\nSTART IT!')}}paint()}
 function val(id){return document.getElementById(id).value.trim()}
-fab.onclick=open;
+window.kzHaterOpen=open;card.onclick=open;
+document.getElementById('haterFace').innerHTML=window.kzFace('smirk');
 el.addEventListener('change',function(e){if(e.target.id==='hTh'){H().p.thoughts=e.target.value.split(/^\s*---\s*$/m).map(function(x){return x.trim()}).filter(Boolean);H().p.idx=0;kzSave()}if(e.target.id==='hAge'){H().p.age=e.target.value;kzSave()}});
 el.addEventListener('click',function(e){var b=e.target.closest('[data-a]');if(!b)return;var a=b.dataset.a,id=b.dataset.id,T=H().t,t=T[id],r=run();
 if(a==='restore'){delete H().p.thoughts;H().p.idx=0;return keep()}
@@ -3664,18 +3670,294 @@ if(a==='start'){if(r){speak('smirk','Finish the current task first.','One task a
 if(a==='pause'){if(t.st==='run'){stop(t);t.st='pause';speak('smirk','Paused.','A break, or an escape? Be honest.')}else{t.st='run';t.since=Date.now();speak('watch','Back to it.','Welcome back. Still watching.')}return keep()}
 if(a==='sub'){r.sub[+id].d=!r.sub[+id].d;return keep()}
 if(a==='end'){stop(t);t.st='pause';view='end';return keep()}
-if(a==='out'){var late=(r.dodge||[]).length;r.st=id;r.note=val('hRef');view='plan';var wins=all().filter(function(x){return x.st==='done'&&x.date===day()}).length,next=all().filter(function(x){return x.st==='new'&&x.date===day()}).sort(function(a,b){return a.time.localeCompare(b.time)})[0];
+if(a==='out'&&!pass&&window.kzFbOn&&window.kzFbOn()){return window.kzAsk(window.kzSessionInfo(r,id,val('hRef')),function(){var x=el.querySelector('[data-a=out][data-id="'+id+'"]');if(x){pass=1;x.click();pass=0}})}
+if(a==='out'){var late=(r.dodge||[]).length;r.st=id;r.note=val('hRef');r.endAt=Date.now();view='plan';var wins=all().filter(function(x){return x.st==='done'&&x.date===day()}).length,next=all().filter(function(x){return x.st==='new'&&x.date===day()}).sort(function(a,b){return a.time.localeCompare(b.time)})[0];
 if(id==='done'){if(wins>=3)speak('nod','Excellent work today.','Alright. Respect. You’re getting harder to defeat.');else if(late&&H().p.mem)speak('wow','You finally did it.','Finally! Was that really so difficult? 😂');else speak('wow','Done. Well done.','WHAT?! YOU FINISHED?\nI thought you’d postpone it again.')}else if(id==='excused'){mood='';say='Fair. Look after yourself.'}else speak('smirk','Recorded honestly. Next one.','Not finished. Noted. The next one is your chance to argue.');
 if(next&&id!=='excused')say+=(id==='done'?'\nOne task completed. Ready for the next one?':'')+'\nNext: '+next.name+(next.time?' at '+next.time:'');return keep()}
 if(a==='post'){(t.dodge=t.dodge||[]).push(t.date<day()?t.date:day());t.date=day(1);t.c=1;var n=t.dodge.length;if(H().p.mem&&n>1)speak('laugh',t.name+' has moved '+n+' times. Try a smaller step.','😂😂 AGAIN?! '+n+' postponements of "'+t.name+'".\nIs scheduling it your new hobby?');else speak('laugh','Moved to tomorrow.','😂 Another day, another postponement.');return keep()}
-if(a==='move'){var w=prompt('New date (YYYY-MM-DD)',day(1));if(!/^\d{4}-\d\d-\d\d$/.test(w||''))return;t.date=w;mood='';say='Rescheduled.';return keep()}
+if(a==='move'){var w=prompt('New date (YYYY-MM-DD)',day(1));if(!/^\d{4}-\d\d-\d\d$/.test(w||''))return;(t.moved=t.moved||[]).push(t.date);t.date=w;mood='';say='Rescheduled.';return keep()}
 if(a==='rest'){t.st='excused';mood='';say='Rest is allowed. No penalty.';return keep()}
 if(a==='set'){H().p[id]=H().p[id]?0:1;return keep()}
-if(a==='del'&&confirm('Delete this task from history?')){delete T[id];return keep()}
-if(a==='wipe'&&confirm('Erase all Hater history?')){H().t={};say='';return keep()}
+if(a==='del'&&confirm('Delete this task from history?')){Object.keys(H().fb||{}).forEach(function(k){if(H().fb[k].taskId===id||k==='own|'+id)delete H().fb[k]});delete T[id];return keep()}
+if(a==='wipe'&&confirm('Erase all Hater history?')){H().t={};H().fb={};say='';return keep()}
 });
 var oldNotify=window.notify;if(oldNotify)window.notify=function(){if(H().p.quiet&&run()&&run().st==='run')return;return oldNotify.apply(this,arguments)};
 setInterval(tick,1000);tick();
+})();
+</script>
+<style>
+#kzOpen{box-sizing:border-box;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;border:0;padding:max(24px,env(safe-area-inset-top)) 16px 40px;background:#090A0B;color:#F4F4F5;font:16px/1.55 system-ui,sans-serif;overflow:auto}
+#kzOpen>div{max-width:620px;margin:auto}#kzOpen h1{font-size:28px;line-height:1.25;margin:8px 0}#kzOpen .sub{color:#A1A1AA}
+#kzOpen .card{display:flex;gap:14px;background:#151719;border:1px solid #25282b;border-radius:16px;padding:16px;margin:12px 0}
+#kzOpen input[type=checkbox]{flex:none;width:28px;height:28px;accent-color:#A3E635}
+#kzOpen .bar{height:8px;background:#1B1E21;border-radius:9px;overflow:hidden}#kzOpen .bar i{display:block;height:100%;width:0;background:#A3E635;transition:width .4s}
+#kzOpen button{font:inherit;color:#F4F4F5;background:#1B1E21;border:1px solid #33373b;border-radius:12px;padding:10px 14px;margin:4px 4px 4px 0}
+#kzOpen .enter{width:100%;background:#A3E635;color:#090A0B;font-weight:700;padding:15px}#kzOpen .enter:disabled{background:#1B1E21;color:#A1A1AA}
+#kzOpen textarea,#kzOpen .ed input{box-sizing:border-box;width:100%;font:inherit;color:#F4F4F5;background:#1B1E21;border:1px solid #33373b;border-radius:8px;padding:8px;margin:4px 0}
+#kzOpen textarea{min-height:110px}#kzOpen .ed{display:block}
+#kzOpen.move .card{animation:kzIn .5s both}#kzOpen.move .enter:not(:disabled){animation:kzPop .5s}#kzOpen.move.leave{animation:kzOut .35s forwards}
+#kzOpen:not(.move) *{transition:none!important}
+@keyframes kzIn{from{opacity:0;transform:translateY(10px)}}@keyframes kzPop{50%{transform:scale(1.03)}}@keyframes kzOut{to{opacity:0}}
+@media(prefers-reduced-motion:reduce){#kzOpen,#kzOpen *{animation:none!important;transition:none!important}}
+</style>
+<script>
+(function(){
+var DEF=[
+{h:'THIS IS MY ONLY LIFE.',t:'This is my only life. I will give my 110% to the opportunities I have today. I will not waste this precious time.'},
+{h:'THE RESULT OF MY PRESENT ACTION.',t:'I know what result my present action will create. My future is being built through what I choose to do right now.'},
+{h:'REMEMBER WHAT I HAVE SURVIVED.',t:'I have just come out of a big problem. I have another opportunity, another day and another chance to build my life. I am fortunate. I am grateful.'},
+{h:'HUMANITY AND RESPONSIBILITY.',t:'All humanity is a reminder of the responsibility I carry. My actions reflect the person I want to become and the people I hope to help. Let my work contribute something meaningful.'}];
+function R(){if(!S.ritual)S.ritual={};return S.ritual}
+function items(){try{var a=JSON.parse(R().list);if(a.length)return a}catch(e){}return JSON.parse(JSON.stringify(DEF))}
+function store(a){R().list=JSON.stringify(a);seen=R().list;kzSave()}
+var d=document.createElement('dialog');d.id='kzOpen';d.setAttribute('aria-label','Opening checklist');document.body.appendChild(d);
+var done={},editing=false,need=false,seen;
+function el(x){return String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')}
+function paint(){
+var a=items(),top=d.scrollTop;seen=R().list;d.className=R().anim===0?'':'move';
+var h='<div><h1>🙏 MY LIFE. MY PURPOSE. MY ACTION.</h1>';
+if(editing){h+='<p class="sub">Changes save as you type.</p>'+a.map(function(x,i){return '<div class="card ed" data-i="'+i+'"><input aria-label="Title" value="'+el(x.h)+'"><textarea aria-label="Reminder">'+el(x.t)+'</textarea><button data-ro="up">↑</button><button data-ro="down">↓</button><button data-ro="del"'+(a.length<2?' disabled':'')+'>Delete</button></div>'}).join('')+'<button data-ro="add">+ Add Reminder</button><button data-ro="def">Restore defaults</button><button class="enter" data-ro="back">Done editing</button></div>'}
+else{h+='<p class="sub">Before you begin your day, remember what you have, why you are here, and what you want to contribute.</p><p id="kzN" role="status"></p><div class="bar"><i></i></div>'+a.map(function(x,i){return '<label class="card"><input type="checkbox" data-rk="'+i+'"'+(done[i]?' checked':'')+'><span><b>'+(i+1)+'. '+el(x.h)+'</b><br>'+el(x.t)+'</span></label>'}).join('')+'<button class="enter" data-ro="enter">🙏 I\'ve Remembered My Purpose — Enter Kaizen</button><button data-ro="edit">Edit Checklist</button></div>'}
+d.innerHTML=h;d.scrollTop=top;count()}
+function count(){if(editing)return;var n=d.querySelectorAll('[data-rk]:checked').length,all=items().length;d.querySelector('#kzN').textContent=n+'/'+all+' completed';d.querySelector('.bar i').style.width=n/all*100+'%';d.querySelector('.enter').disabled=n<all}
+function open(edit,launch){need=launch;editing=edit;done={};paint();if(!d.open)d.showModal();d.scrollTop=0}
+function shut(){need=false;d.close()}
+d.addEventListener('cancel',function(e){e.preventDefault()});
+d.addEventListener('close',function(){if(need&&!d.open)d.showModal()});
+d.addEventListener('change',function(e){var k=e.target.getAttribute('data-rk');if(k!==null){done[k]=e.target.checked;count()}});
+d.addEventListener('input',function(e){var c=e.target.closest('.ed');if(!c)return;var a=items();a[c.getAttribute('data-i')][e.target.tagName==='INPUT'?'h':'t']=e.target.value;store(a)});
+d.addEventListener('click',function(e){var o=e.target.getAttribute('data-ro');if(!o)return;var c=e.target.closest('.ed'),i=c?+c.getAttribute('data-i'):0,a=items();
+if(o==='enter'){try{sessionStorage.setItem('kzEntered','1')}catch(x){}d.classList.add('leave');return setTimeout(shut,R().anim===0?0:350)}
+if(o==='edit'){editing=true;return paint()}
+if(o==='back'){done={};if(!need)return shut();editing=false;return paint()}
+if(o==='add')a.push({h:'NEW REMINDER',t:''});
+if(o==='del')a.splice(i,1);
+if(o==='up'&&i>0)a.splice(i-1,0,a.splice(i,1)[0]);
+if(o==='down'&&i<a.length-1)a.splice(i+1,0,a.splice(i,1)[0]);
+if(o==='def'){if(!d.dataset.sure){d.dataset.sure=1;e.target.textContent='Tap again to replace your list';return}a=DEF}
+delete d.dataset.sure;done={};store(a);paint()});
+// A cloud sync can bring in a newer list while the screen is open.
+setInterval(function(){if(d.open&&!editing&&R().list!==seen){done={};paint()}},1000);
+var set=document.createElement('section');set.className='panel';
+set.innerHTML='<h2>Opening checklist</h2><p><label><input type="checkbox" id="kzOn"> Show every time I open Kaizen</label></p><p><label><input type="checkbox" id="kzAnim"> Checklist animations</label></p><button type="button" id="kzEd">Edit reminders / restore defaults</button>';
+var near=document.getElementById('btnRestore');(near.closest('section')||near.parentNode).after(set);
+function sync(){set.querySelector('#kzOn').checked=R().on!==0;set.querySelector('#kzAnim').checked=R().anim!==0}
+sync();setInterval(sync,1500);
+set.addEventListener('change',function(e){if(e.target.id==='kzOn')R().on=e.target.checked?1:0;else R().anim=e.target.checked?1:0;kzSave()});
+set.querySelector('#kzEd').onclick=function(){open(true,false)};
+var entered;try{entered=sessionStorage.getItem('kzEntered')}catch(x){}
+if(R().on!==0&&!entered)open(false,true);
+})();
+</script>
+<style>
+#kz3,#kzReal{margin-bottom:12px}#kz3 .p{border-left:3px solid #A3E635;padding:6px 10px;margin:10px 0}
+#kz3 input,#kz3 select,#kz3 textarea{width:100%;box-sizing:border-box;margin:3px 0}#kzReal .w{overflow-x:auto}#kzReal table{width:100%;border-collapse:collapse;font-size:14px}#kzReal td,#kzReal th{text-align:left;padding:5px;border-bottom:1px solid #8884}
+</style>
+<script>
+(function(){
+var SL=['Must-do','Important','Personal growth'],edit=null,last=[];
+function T(){if(!S.hater)S.hater={};if(!S.hater.t)S.hater.t={};return S.hater.t}
+function all(){var t=T();return Object.keys(t).map(function(k){return t[k]})}
+function day(n){var d=new Date();d.setDate(d.getDate()+(n||0));return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function e(x){return String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')}
+function act(t){return ((t.ms||0)+(t.st==='run'?Date.now()-t.since:0))/60000}
+function m(n){return Math.round(n)+' min'}
+function hm(ms){return new Date(ms).toTimeString().slice(0,5)}
+var NAME={new:'Not started',run:'Running',pause:'Paused',done:'Completed',part:'Partly done',drop:'Abandoned',excused:'Sick / emergency'};
+var a=document.createElement('section');a.className='panel';a.id='kz3';
+var b=document.createElement('details');b.className='panel';b.id='kzReal';
+var at=document.getElementById('missionStart').closest('section');at.before(a,b);
+function field(id,label,v,type){return '<label>'+label+'<input id="'+id+'" type="'+(type||'text')+'" value="'+e(v)+'"></label>'}
+function top3(){
+var list=all().filter(function(t){return t.top&&t.date===day()}).sort(function(x,y){return x.top-y.top});
+var h='<h2>My Top 3 — today matters</h2><p class="hint">What three actions would make today meaningful? Fewer is fine.</p>';
+if(list.length&&list.every(function(t){return t.st==='done'}))h+='<p><b>✨ You completed '+(list.length===3?'all three priorities':'every priority you chose')+' today.</b></p>';
+list.forEach(function(t){h+='<div class="p"><small>'+SL[t.top-1]+' · '+NAME[t.st]+'</small><br><b>'+e(t.name)+'</b><br><small>'+(t.time||'any time')+' · '+t.min+' min'+(t.due?' · deadline '+t.due:'')+(t.goal?' · goal: '+e(t.goal):'')+'</small>'+(t.desc?'<br>'+e(t.desc):'')+'<br>'+(/new|run|pause/.test(t.st)?'<button type="button" class="primary" data-t="go" data-i="'+t.id+'">'+(t.st==='new'?'Start':'Open timer')+'</button> ':'')+'<button type="button" data-t="edit" data-i="'+t.id+'">Edit / reschedule</button> <button type="button" data-t="un" data-i="'+t.id+'">Remove from Top 3</button></div>'});
+if(edit===null)return h+(list.length<3?'<button type="button" data-t="add">+ Choose a priority</button>':'');
+var t=T()[edit]||{},used=list.map(function(x){return x.top}),free=t.top||[1,2,3].filter(function(n){return used.indexOf(n)<0})[0]||1;
+if(!edit)h+='<label>Use an existing task<select id="k3x"><option value="">New task</option>'+all().filter(function(x){return x.st==='new'&&!(x.top&&x.date===day())}).map(function(x){return '<option value="'+x.id+'">'+e(x.name)+'</option>'}).join('')+'</select></label>';
+return h+'<label>Priority<select id="k3s">'+SL.map(function(n,i){return '<option value="'+(i+1)+'"'+(free===i+1?' selected':'')+'>'+n+'</option>'}).join('')+'</select></label>'+field('k3n','Title',t.name)+'<label>Description<textarea id="k3d">'+e(t.desc)+'</textarea></label>'+field('k3day','Date',t.date||day(),'date')+field('k3t','Planned time',t.time,'time')+field('k3m','Minutes',t.min||25,'number')+field('k3u','Deadline (optional)',t.due,'date')+field('k3g','Larger goal (optional)',t.goal)+'<button type="button" class="primary" data-t="save">Save</button> <button type="button" data-t="no">Cancel</button>'}
+function planned(t,d){return t.date===d||(t.dodge||[]).indexOf(d)>=0||(t.moved||[]).indexOf(d)>=0}
+function real(){
+var d=day(),rows=all().filter(function(t){return planned(t,d)}),P=0,A=0,done=0,exc=0,post=0;
+var tr=rows.map(function(t){var here=t.date===d,x=here?act(t):0,el=here&&t.first&&t.endAt?(t.endAt-t.first)/60000:null;P+=t.min;A+=x;if(!here)post++;else if(t.st==='done')done++;else if(t.st==='excused')exc++;
+return '<tr><td>'+e(t.name)+'<br><small>'+(here?NAME[t.st]:'Postponed')+'</small></td><td>'+m(t.min)+'<br><small>'+(t.time||'—')+'</small></td><td>'+m(x)+'<br><small>'+(here&&t.first?hm(t.first):'—')+'</small></td><td><small>'+(el===null?'—':m(el)+' / '+m(Math.max(0,el-x)))+'</small></td></tr>'}).join('');
+var h='<summary><b>The Reality Check — today</b></summary>';
+if(!rows.length)h+='<p>No tasks recorded for today.</p>';else{
+var base=rows.length-exc;
+h+='<div class="w"><table><tr><th>Task</th><th>Planned / start</th><th>Active / start</th><th>Elapsed / paused</th></tr>'+tr+'</table></div><p>Planned '+m(P)+' · active '+m(A)+' · completed '+done+' of '+base+' · postponed or moved '+post+'</p><p class="hint">Completion = completed ÷ planned tasks, leaving out sick or emergency stops. Active time is timer time, not proof of meaningful work.</p><p>😏 '+(rows.some(function(t){return /new|run|pause/.test(t.st)&&t.date===d})?'The day is not over. The numbers can still change.':A<P*.8?'Your plan looked ambitious. Your actual work tells a more useful story. Make tomorrow’s plan more realistic.':'Plan and active time are close. Keep it honest.')+'</p>'}
+var o=[],fin=all().filter(function(t){return t.st==='done'&&t.ms&&t.date>=day(-30)});
+if(fin.length>=3){var r=fin.reduce(function(s,t){return s+act(t)},0)/fin.reduce(function(s,t){return s+t.min},0);o.push('Completed tasks took '+Math.round(r*100)+'% of their planned time (last 30 days, '+fin.length+' tasks).');
+var over=fin.filter(function(t){return act(t)>t.min*1.2}).map(function(t){return t.name});if(over.length)o.push('Ran over by more than 20%: '+over.slice(-3).join(', ')+'.');
+var H={};fin.forEach(function(t){if(t.first){var k=new Date(t.first).getHours();H[k]=(H[k]||0)+act(t)}});var k=Object.keys(H).sort(function(x,y){return H[y]-H[x]})[0];if(k!==undefined)o.push('Most completed-task time started in the '+k+':00 hour.')}
+else o.push('Timing patterns appear after 3 completed timed tasks.');
+var av=all().filter(function(t){return (t.dodge||[]).length>1&&/new|pause/.test(t.st)});if(av.length)o.push('Postponed more than once: '+av.map(function(t){return t.name}).join(', ')+'.');
+var by={};all().forEach(function(t){if(t.ms&&t.date<d&&t.date>=day(-7))by[t.date]=(by[t.date]||0)+act(t)});var k7=Object.keys(by);if(k7.length>=3){var avg=k7.reduce(function(s,x){return s+by[x]},0)/k7.length;if(P>avg*1.25)o.push('Today’s plan ('+m(P)+') is well above your recent daily active average ('+m(avg)+').')}
+if(window.kzEffortLine)h+=window.kzEffortLine();return h+'<ul>'+o.map(function(x){return '<li>'+e(x)+'</li>'}).join('')+'</ul>'}
+function paint(force){var x=top3(),y=real();if(force||(edit===null&&x!==last[0]))a.innerHTML=last[0]=x;if(y!==last[1])b.innerHTML=last[1]=y}
+function v(i){return document.getElementById(i).value.trim()}
+a.addEventListener('change',function(ev){if(ev.target.id!=='k3x')return;var t=T()[ev.target.value]||{};[['k3n',t.name],['k3t',t.time],['k3m',t.min||25],['k3day',day()]].forEach(function(p){document.getElementById(p[0]).value=p[1]||''})});
+a.addEventListener('click',function(ev){var c=ev.target.getAttribute('data-t');if(!c)return;var id=ev.target.getAttribute('data-i'),t=T()[id];
+if(c==='go'){window.kzHaterOpen();var s=document.querySelector('#hater [data-a=start][data-id="'+id+'"]');if(s)s.click();return}
+if(c==='add')edit='';if(c==='edit')edit=id;if(c==='no')edit=null;
+if(c==='un'){delete t.top;kzSave()}
+if(c==='save'){if(!v('k3n'))return;var i=edit||(document.getElementById('k3x')||{}).value||newId(),o=T()[i]||(T()[i]={id:i,st:'new',sub:[],cat:''}),nd=v('k3day')||day();
+if(o.date&&o.date!==nd)(o.moved=o.moved||[]).push(o.date);
+o.name=v('k3n');o.desc=v('k3d');o.date=nd;o.time=v('k3t');o.min=Math.max(1,+v('k3m')||25);o.due=v('k3u');o.goal=v('k3g');o.top=+v('k3s');edit=null;kzSave()}
+paint(true)});
+paint(true);setInterval(paint,2000);
+})();
+</script>
+<style>#haterCard{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;cursor:pointer;border-color:#A3E635}#haterCard.due{box-shadow:0 0 0 2px #A3E635}
+#haterFace .kzface{width:52px;height:52px;display:block}#haterCard>div{min-width:0}#haterCard h2{margin:0}#haterCard p{margin:2px 0;font-size:13px;color:var(--ink-soft)}
+#haterGo{min-height:46px;padding:10px 18px;border:0;border-radius:12px;background:#A3E635;color:#090A0B;font:700 14px system-ui,sans-serif;text-transform:uppercase}
+@media(max-width:600px){#haterGo{grid-column:1/-1}}
+.titem{flex-wrap:wrap}.kzhab{order:4;flex:0 0 100%;display:block;min-width:0}
+.titem .kzsay{display:flex;gap:8px;align-items:center;width:100%;min-height:44px;padding:4px 0;background:none;border:0;color:var(--ink-soft);font:13px/1.35 system-ui,sans-serif;text-align:left}
+.kzsay span{min-width:0;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.kzsay.open span{display:block}
+.kzfoot{display:flex;justify-content:space-between;align-items:center;gap:8px}.titem .kzstart{min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid #A3E635;background:transparent;color:inherit;font:600 14px system-ui,sans-serif}
+.kzall{grid-column:1/-1;display:flex;gap:10px;align-items:center}.kzw{width:100%}
+.kzface{width:38px;height:38px;flex:none}#hater .row .kzface{float:left;margin-right:8px}.kzface .pupil{fill:#000}.kzface .tear,.kzface .joy{opacity:0}.kzface.laugh .tear,.kzface.laugh .joy{opacity:1}
+.kzface.laugh{animation:kzl .25s 10 alternate}.kzface.wow{animation:kzb .7s 3}.kzface.watch,.kzface.smirk{animation:kzb 1.6s 2}@keyframes kzl{to{transform:rotate(9deg) scale(1.08)}}
+@media(prefers-reduced-motion:reduce){.kzface{animation:none!important}}
+.kzh{display:flex;gap:8px;align-items:center;font-size:13px;margin:6px 0;color:#8b8f94}@keyframes kzb{50%{transform:rotate(-8deg)}}.kzgo{margin:4px 0}@media(prefers-reduced-motion:reduce){.kzh svg{animation:none!important}}</style>
+<script>
+(function(){
+var MSG={new:'Your next challenge is waiting. Are you ready?',due:'😂 The time has arrived. Are you starting or making another excuse?',run:'Stay focused. Your result is being built right now.',pause:'Taking a break? Fine. Make sure you return.',late:'😂 Another postponement? This task is getting familiar with your excuses.',done:'WHAT?! You finished it? Fine. One point for you.',top:'Okay, that was important. You actually moved your life forward today.',part:'Partly done. The rest is still waiting.',drop:'Dropped. Choose the next one honestly.',excused:'Stopped for a real reason. No taunts.'};
+var FACE={due:'laugh',late:'laugh',drop:'laugh',done:'wow',top:'wow',run:'watch'};
+var CAT={habit:'Habit',mission:'Mission',hard:'Uncomfortable',task:'Important',prom:'Promise'};
+function T(){if(!S.hater)S.hater={};if(!S.hater.t)S.hater.t={};return S.hater.t}
+function src(k,id,d){if(k==='habit'){var h=S.habits.filter(function(x){return x.id===id})[0];return h&&{name:h.name,done:!!S.checks[id+'|'+d],time:h.time,o:h}}if(k==='task'){var x=(day(d).tasks||{})[id];return x&&{name:x.t,done:x.done,o:x}}if(k==='prom'){var p=kz().promises[id];return p&&{name:p.text,done:p.status==='done',time:p.time,o:p}}var m=day(d)[k];return m&&{name:m.t,done:m.done,time:m.due,o:m}}
+function find(k,id){var tk=todayKey(),a=Object.keys(T()).map(function(i){return T()[i]}).filter(function(t){return t.src&&t.src.k===k&&t.src.id===id&&(k==='prom'||t.src.d===tk)});return a.sort(function(x,y){return (y.src.n||0)-(x.src.n||0)})[0]}
+function launch(k,id){var tk=todayKey(),s=src(k,id,tk);if(!s||!s.name)return;var t=find(k,id);
+if(k==='habit'){if(s.done&&!(t&&/run|pause/.test(t.st)))return;var hk='x-habit-'+tk+'-'+id;t=find(k,id)||T()[hk];if(!t)t=T()[hk]={id:hk,name:s.name,cat:CAT[k],date:tk,time:s.time||'',min:25,st:'new',sub:[],src:{k:k,id:id,d:tk,n:0}};else if(!/new|run|pause/.test(t.st)){t.st='new';delete t.src.synced}}
+else if(!t||!/new|run|pause/.test(t.st)){var n=t?(t.src.n||0)+1:0,key='x-'+k+'-'+(k==='prom'?id:tk+'-'+id)+(n?'-'+n:'');t=T()[key]={id:key,name:s.name,cat:CAT[k],date:tk,time:s.time||'',min:25,st:'new',sub:[],src:{k:k,id:id,d:tk,n:n}}}
+if(t.st==='new'){t.name=s.name;t.date=tk}var other=Object.keys(T()).map(function(i){return T()[i]}).filter(function(x){return x.id!==t.id&&/run|pause/.test(x.st)})[0];if(other)toast('Finish "'+other.name+'" first. One timer at a time.');kzSave();window.kzHaterOpen();var b=document.querySelector('#hater [data-a=start][data-id="'+t.id+'"]');if(b)b.click()}
+window.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-kz=mStart],[data-kz=hStart],[data-go]');if(!b)return;e.stopPropagation();var g=b.getAttribute('data-go');if(g)launch(g,b.getAttribute('data-id'));else{var k=b.getAttribute('data-kz')==='mStart'?'mission':'hard';launch(k,k)}},true);
+function mood(t){if(!t)return 'new';if(t.st==='done')return t.top?'top':'done';if(t.st==='new'){if((t.dodge||[]).length)return 'late';if(t.time&&new Date(t.date+'T'+t.time)<=new Date())return 'due'}return t.st}
+function put(box,t,done){if(!box)return;var m=done?(t&&t.top?'top':'done'):mood(t);if(!done&&(m==='done'||m==='top'))m='new';
+var el=box.querySelector(':scope>.kzh');if(!el){el=document.createElement('div');box.appendChild(el)}if(el.dataset.m!==m){el.dataset.m=m;el.className='kzh';el.innerHTML=window.kzFace(FACE[m]||'smirk')+'<span>'+MSG[m]+'</span>'}}
+function btnFor(after,k,id){var t=find(k,id),n=after.nextElementSibling;if(!n||!n.classList.contains('kzgo')){n=document.createElement('button');n.type='button';n.className='kzgo';n.setAttribute('data-go',k);n.setAttribute('data-id',id);after.after(n)}var l=t&&/run|pause/.test(t.st)?'Open timer':'⏱ Start';if(n.textContent!==l)n.textContent=l}
+function tick(){var changed=false,hit=[];
+Object.keys(T()).forEach(function(i){var t=T()[i],r=t.src;if(!r)return;var s=src(r.k,r.id,r.d);if(!s)return;
+if((r.k==='mission'||r.k==='hard')&&t.first&&!s.o.started){s.o.started=t.first;s.o.pur=t.why;changed=true}
+if(t.st==='done'&&!r.synced){r.synced=1;changed=true;if(!s.done){if(r.k==='habit'){S.checks[r.id+'|'+r.d]=1;if(r.d===todayKey())hit.push(r.id)}else if(r.k==='prom'){s.o.status='done';s.o.doneAt=Date.now();logEvent(s.o,'Completed','')}else s.o.done=Date.now()}}
+else if(r.k!=='habit'&&s.done&&t.st==='new'){t.st='done';r.synced=1;changed=true}});
+if(changed){kzSave();paintToday();paintPromises()}
+if(hit.length){render();hit.forEach(checkMilestone);paintDash()}
+['mission','hard'].forEach(function(k){var b=document.getElementById(k+'Start'),x=src(k,k,todayKey());if(!b)return;var box=b.closest('section');if(x&&x.name)put(box,find(k,k),x.done);else{var o=box.querySelector(':scope>.kzh');if(o)o.remove()}});
+[].forEach.call(document.querySelectorAll('#taskList [data-kz=taskDone]'),function(b){var id=b.getAttribute('data-id'),x=src('task',id,todayKey())||{},w=b.nextElementSibling;if(w&&w.classList.contains('kzgo'))w=w.nextElementSibling;
+if(!w||!w.classList.contains('kzw')){w=document.createElement('div');w.className='kzw';(b.nextElementSibling&&b.nextElementSibling.classList.contains('kzgo')?b.nextElementSibling:b).after(w)}put(w,find('task',id),x.done);if(!x.done)btnFor(b,'task',id);else if(b.nextElementSibling.classList.contains('kzgo'))b.nextElementSibling.remove()});
+[].forEach.call(document.querySelectorAll('#prmList .kzrow'),function(row){var c=row.querySelector('[data-id]');if(!c)return;var id=c.getAttribute('data-id'),x=src('prom',id);if(!x)return;var d=row.querySelector('[data-kz=pDone]');if(d&&!x.done)btnFor(d,'prom',id);put(row,find('prom',id),x.done)});
+[].forEach.call(document.querySelectorAll('#kz3 .p'),function(q){var b=q.querySelector('[data-i]');if(b){var t=T()[b.getAttribute('data-i')];put(q,t,t&&t.st==='done')}});
+habits()}
+/* ---------- The Hater beside every daily habit ---------- */
+var open={};
+var LINES=[[/gratitude|pray/i,'You have time to dream about success. Five minutes for gratitude first?'],[/pre.?workout/i,'Planning to train on an empty tank? Feed it.'],[/workout|gym|exercise/i,'Thinking about exercise builds no muscle. Move!'],[/minoxidil|morning meal/i,'Breakfast and minoxidil. Neither one works from the shelf.'],[/binaural|visuali/i,'Visualise it, then go earn it.'],[/walking|podcast/i,'Walk and work. Your chair has had enough of you.'],[/webseries|episode/i,'One episode. ONE. I’ll be counting.'],[/game/i,'Play, then stop. Can you manage the second part?'],[/journal/i,'Another day of thoughts left unwritten?'],[/nature/i,'Your screen isn’t the whole world. Go outside!'],[/oats/i,'Oats take minutes. What’s your excuse this time?'],[/review|planning/i,'Planning is easy. What did you actually learn today?'],[/meditat/i,'Sit still with your own mind. Scared?']];
+function ago(n){return day(-n)}
+function history(h){var f=firstCheck(h.id),miss=0,now=0,before=0;for(var i=1;i<=14;i++){var d=ago(i),on=!!S.checks[h.id+'|'+d];if(on){if(i<=7)now++;else before++}else if(i<=7&&f&&d>=f&&scheduled(h,d)&&!pausedOn(h.id,d)&&sched(h.id,d).type!=='weekly')miss++}return{miss:miss,better:f&&f<=ago(14)&&now>before}}
+function say(h){var tk=todayKey(),id=h.id,on=!!S.checks[id+'|'+tk],t=find('habit',id),n=h.name,soft=S.hater&&S.hater.p&&!S.hater.p.brutal,mem=!(S.hater&&S.hater.p&&!S.hater.p.mem);
+var line=(LINES.filter(function(l){return l[0].test(n)})[0]||[0,'“'+n+'” won’t do itself.'])[1];
+if(t&&t.st==='run')return['run','watch',t.ms?'Stay focused on '+n+'. Your result is being built.':'Finally! Let’s see you follow through on '+n+'.','Running'];
+if(t&&t.st==='pause')return['pause','smirk',n+' is paused. A break, or an escape?','Paused'];
+if(on){var k=mem?streak(h):0;return['done','wow',k>=7&&sched(id,tk).type!=='weekly'?k+' days of '+n+'? I didn’t expect that. Don’t stop now.':'WHAT?! You actually did '+n+'? Fine. One point for you.','Completed']}
+if(pausedOn(id,tk)||!dueToday(h))return['rest','smirk','Not due today. Rest is allowed.','Resting'];
+var p=mem?history(h):{},late=h.time&&new Date(tk+'T'+h.time)<=new Date();
+if(p.miss>=3)return['miss','laugh',(soft?'':'😂 ')+'Missed '+p.miss+' of the last 7 days. '+line+' Change it today?',late?'Overdue':'Often missed'];
+if(late)return['due','laugh',(soft?'Your time has arrived. ':'😂 Look who’s late! ')+line,'Overdue'];
+return['new','smirk',line+(p.better?' (Better than last week. Keep going.)':''),h.time?'Upcoming':'Ready']}
+function habits(){var list=document.getElementById('todayList');if(!list)return;var tk=todayKey();
+[].forEach.call(list.querySelectorAll('.titem'),function(row){var box=row.querySelector('input[data-h]');if(!box)return;var id=box.getAttribute('data-h'),h=S.habits.filter(function(x){return x.id===id})[0];if(!h)return;
+var v=say(h),t=find('habit',id),live=t&&/run|pause/.test(t.st),sig=v.join('|')+live+!!open[id],w=row.querySelector('.kzhab');
+if(!w){w=document.createElement('span');w.className='kzhab';row.appendChild(w)}if(w.dataset.s===sig)return;w.dataset.s=sig;w.dataset.m=v[0];
+w.innerHTML='<button type="button" class="kzsay'+(open[id]?' open':'')+'" data-say="'+esc(id)+'" aria-expanded="'+!!open[id]+'">'+window.kzFace(v[1])+'<span>'+esc(v[2])+'</span></button><span class="kzfoot"><small>'+v[3]+'</small>'+(live||!box.checked&&!pausedOn(id,tk)?'<button type="button" class="kzstart" data-go="habit" data-id="'+esc(id)+'">'+(live?'Open timer':'Start Challenge')+'</button>':'')+'</span>'});
+var due=activeHabits(),all7=due.length&&due.every(function(h){return S.checks[h.id+'|'+tk]}),c=list.querySelector('.kzall');
+if(all7&&!c){c=document.createElement('p');c.className='kzall';c.innerHTML=window.kzFace('wow')+'<b>Okay, today you proved me wrong. Respect!</b>';list.prepend(c)}else if(!all7&&c)c.remove()}
+window.kzHabits=habits;
+document.getElementById('todayList').addEventListener('click',function(ev){var b=ev.target.closest('[data-say]');if(!b)return;ev.preventDefault();var id=b.getAttribute('data-say');open[id]=!open[id];habits()});
+tick();setInterval(tick,1000);
+})();
+</script>
+<style>
+#kzFb{box-sizing:border-box;width:min(480px,94vw);max-height:90dvh;overflow:auto;background:#151719;color:#F4F4F5;border:1px solid #A3E635;border-radius:16px;padding:18px;font:15px/1.45 system-ui,sans-serif}
+#kzFb::backdrop{background:rgba(9,10,11,.85)}#kzFb h2{font-size:18px;margin:8px 0}#kzFb .kzface{width:72px;height:72px;display:block;margin:auto}
+#kzFb .pct{font-size:52px;font-weight:800;text-align:center;color:#A3E635;font-variant-numeric:tabular-nums}
+#kzFb input[type=range]{width:100%;height:44px;accent-color:#A3E635}#kzFb .unset input[type=range]{opacity:.45}
+#kzFb .ref{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}#kzFb button{min-height:44px;font:inherit;color:#F4F4F5;background:#1B1E21;border:1px solid #33373b;border-radius:10px;padding:6px}
+#kzFb .ref small{display:block;font-size:10px;line-height:1.2}#kzFb textarea{box-sizing:border-box;width:100%;min-height:90px;font:16px system-ui;color:#F4F4F5;background:#1B1E21;border:1px solid #33373b;border-radius:10px;padding:10px}
+#kzFb .say{white-space:pre-line;text-align:center;min-height:2em}#kzFb .save{width:100%;background:#A3E635;color:#090A0B;font-weight:700;margin:8px 0}#kzFb .save:disabled{opacity:.4}#kzFb .back{width:100%}
+</style>
+<script>
+(function(){
+var drafts={},d=document.createElement('dialog');d.id='kzFb';d.setAttribute('aria-label','Task feedback');document.body.appendChild(d);
+function P(){if(!S.hater)S.hater={};if(!S.hater.p)S.hater.p={brutal:1,anim:1,mem:1,quiet:0,age:''};if(S.hater.p.fb===undefined)S.hater.p.fb=1;return S.hater.p}
+function F(){P();return S.hater.fb||(S.hater.fb={})}
+function T(){return Object.values((S.hater||{}).t||{})}
+window.kzFbOn=function(){return !!P().fb};
+function react(n){
+if(n>=90)return['wow','WHAT?! '+n+'% effort? 😂\nOkay, I respect that. You actually showed up. Next challenge!'];
+if(n>=75)return['wow','Strong effort. Not perfect, but a serious attempt. Keep that standard.'];
+if(n>=50)return['smirk','Decent effort. Now tell me honestly: what would help you focus more next time?'];
+if(n>=25)return['laugh','At least you’re being honest. What pulled your attention away? Fix that before the next task.'];
+if(n>0)return['laugh','Interesting. You started, but your attention wasn’t really here. What got in the way?'];
+return['zero','Zero? Alright, no pretending.\nObstacle, low energy, distraction or avoidance? Name it and make a better plan.']}
+function face(m){var f=window.kzFace(m);return m==='zero'?f.replace('M36 76q24 20 50-6','M38 82h44'):f}
+window.kzAsk=function(info,done){
+if(d.open)return;var full=info.outcome==='done'||info.outcome==='part',dr=drafts[info.key]||(drafts[info.key]={n:null,text:''}),saved=false,shown=dr.n||0,band;
+d.innerHTML='<span class="f">'+face('smirk')+'</span><h2>'+esc(info.name)+'</h2>'+(full?
+'<p><b>'+(info.outcome==='done'?'Task completed':'Partly done')+'. Now tell me honestly: how much effort did you give this task?</b></p><div class="box unset"><p>How much of your available effort and attention did you give to this task?</p><div class="pct" aria-live="polite">—%</div><input type="range" min="0" max="100" step="1" value="0" aria-label="Effort percentage"><div class="ref">'+[[0,'Barely engaged'],[25,'Low effort'],[50,'Moderate'],[75,'Strong'],[100,'Full attention']].map(function(r){return '<button type="button" data-n="'+r[0]+'">'+r[0]+'%<small>'+r[1]+'</small></button>'}).join('')+'</div></div><p class="say" role="status"></p><label><b>What did you achieve, learn or notice?</b> (optional, one line is enough)<textarea placeholder="Describe what you accomplished, what you learned, what helped you focus, or what you could improve next time..."></textarea></label>'
+:'<label><b>What happened?</b> (optional)<textarea></textarea></label>')+
+'<button type="button" class="save"'+(full?' disabled':'')+'>'+(info.outcome==='done'?'Save Feedback &amp; Complete Task':info.outcome==='part'?'Save Feedback &amp; Record Partly Done':'Save &amp; Record Outcome')+'</button><button type="button" class="back">Back (keeps what you typed)</button>';
+var ta=d.querySelector('textarea'),range=d.querySelector('input[type=range]'),save=d.querySelector('.save'),pct=d.querySelector('.pct');
+ta.value=dr.text;ta.oninput=function(){dr.text=ta.value};
+function pick(n){dr.n=n;range.value=n;save.disabled=false;d.querySelector('.box').classList.remove('unset');
+var r=react(n);if(r[0]!==band){band=r[0];d.querySelector('.f').innerHTML=face(r[0])}d.querySelector('.say').textContent=r[1];
+var from=shown,t0=performance.now();cancelAnimationFrame(pick.a);(function step(t){var k=Math.max(0,Math.min(1,(t-t0)/150));shown=Math.round(from+(n-from)*k);pct.textContent=shown+'%';if(k<1)pick.a=requestAnimationFrame(step)})(t0)}
+if(full){range.oninput=range.onclick=range.onkeyup=function(){pick(+range.value)};[].forEach.call(d.querySelectorAll('[data-n]'),function(b){b.onclick=function(){pick(+b.dataset.n)}});if(dr.n!==null)pick(dr.n)}
+d.querySelector('.back').onclick=function(){d.close()};
+save.onclick=function(){if(saved||full&&dr.n===null)return;saved=true;save.disabled=true;
+var all=F(),old=all[info.key],rec=Object.assign({v:1},info,{effort:full?dr.n:null,text:dr.text.trim(),at:Date.now()});
+if(old){rec.prev=(old.prev||[]).concat(Object.assign({},old,{prev:undefined}))}
+all[info.key]=rec;delete drafts[info.key];d.close();kzSave();done()};
+d.showModal();d.scrollTop=0};
+function keyOf(k,id,date){return k==='prom'?'prom|'+id:k+'|'+id+'|'+date}
+var TYPE={habit:'Daily habit',mission:'Today’s Mission',hard:'Uncomfortable Task',task:'Important Task',prom:'Promise'};
+function info(k,id,name,date){var t=T().filter(function(t){return t.src&&t.src.k===k&&t.src.id===id&&(k==='prom'||t.src.d===date)}).pop();
+return{key:keyOf(k,id,date),id:id,name:name,type:TYPE[k],date:todayKey(),outcome:'done',reflection:'',active:t?Math.round((t.ms||0)/1000+(t.st==='run'?(Date.now()-t.since)/1000:0)):0,planned:t?t.min:null}}
+window.kzSessionInfo=function(t,outcome,note){var s=t.src;return{key:s?keyOf(s.k,s.id,s.d):'own|'+t.id,id:s?s.id:t.id,taskId:t.id,name:t.name,type:t.top?'Top 3 Priority':s?TYPE[s.k]:'Hater task',date:todayKey(),outcome:outcome,reflection:note,active:Math.round((t.ms||0)/1000),planned:t.min}};
+/* Direct completion controls: ask first, then replay the original click. Only real user clicks are intercepted. */
+window.addEventListener('click',function(ev){
+if(!ev.isTrusted||!ev.target.closest||!window.kzFbOn())return;
+var el=ev.target.closest('input.cb[data-h],[data-kz=mDone],[data-kz=hDone],[data-kz=taskDone],[data-kz=pDoneSave]');if(!el)return;
+var tk=todayKey(),a=el.getAttribute('data-kz'),id=el.getAttribute('data-id'),i,sel;
+if(!a){var h=el.getAttribute('data-h'),k=el.getAttribute('data-k'),hb=S.habits.filter(function(x){return x.id===h})[0];if(!el.checked||k!==tk||!hb)return;
+i=info('habit',h,hb.name,k);sel=(el.closest('#todayList')?'#todayList ':'#grid ')+'input[data-h="'+h+'"][data-k="'+k+'"]'}
+else if(a==='mDone'||a==='hDone'){var m=a==='mDone'?'mission':'hard',o=day(tk)[m]||{};if(o.done||!o.t)return;i=info(m,m,o.t,tk);sel='[data-kz='+a+']'}
+else if(a==='taskDone'){var x=(day(tk).tasks||{})[id];if(!x||x.done)return;i=info('task',id,x.t,tk);sel='[data-kz=taskDone][data-id="'+id+'"]'}
+else{var p=kz().promises[id];if(!p)return;i=info('prom',id,p.text,tk);var ev2=document.getElementById('pfA');i.reflection=ev2?ev2.value:'';sel='[data-kz=pDoneSave][data-id="'+id+'"]'}
+ev.preventDefault();ev.stopPropagation();
+window.kzAsk(i,function(){var b=document.querySelector(sel);if(b)b.click()})},true);
+/* Reviews */
+function undone(r){if(r.outcome!=='done')return false;var x=r.key.split('|'),o=day(x[2]||'');
+if(x[0]==='habit')return !S.checks[x[1]+'|'+x[2]];if(x[0]==='mission'||x[0]==='hard')return !(o[x[0]]||{}).done;if(x[0]==='task')return !((o.tasks||{})[x[1]]||{}).done;return false}
+function ago(n){return dkey(new Date(Date.now()-n*864e5))}
+function recs(a,b){return Object.values(F()).filter(function(r){return r.date>=a&&r.date<=b&&!undone(r)})}
+function rated(l){return l.filter(function(r){return r.effort!==null})}
+function avg(l){return Math.round(l.reduce(function(s,r){return s+r.effort},0)/l.length)}
+function mins(a,b){var s=0;T().forEach(function(t){(t.log||[]).forEach(function(l){if(l[0]>=a&&l[0]<=b)s+=l[1]})});return Math.round(s/60)+' min'}
+function entry(r){return '<p>'+r.date+' · <b>'+esc(r.name)+'</b> ('+({done:'completed',part:'partly done',drop:'abandoned',excused:'excused'}[r.outcome])+(r.effort===null?'':', '+r.effort+'%')+')'+(r.text?'<br>'+esc(r.text):'')+(r.reflection?'<br><i>Result: '+esc(r.reflection)+'</i>':'')+'</p>'}
+window.kzEffort=function(){var tk=todayKey(),day1=recs(tk,tk),r=rated(day1).sort(function(a,b){return b.effort-a.effort}),
+h='<div class="row"><h3>Today’s effort review</h3><p>Completed with check-in: '+day1.filter(function(x){return x.outcome==='done'}).length+'<br>Focused time: '+mins(tk,tk)+'<br>';
+if(!r.length)h+='No effort ratings yet today.</p>';else{var lo=r[r.length-1];h+='Average self-rated effort: '+avg(r)+'% ('+r.length+' rated)<br>Highest: '+esc(r[0].name)+', '+r[0].effort+'%'+(r.length>1?'<br>Lowest: '+esc(lo.name)+', '+lo.effort+'%':'')+'</p><p><i>'+(r.length<2?'One rating is a note, not a pattern.':lo.effort<50?esc(lo.name)+' needs more intentional attention next time.':'No task was rated below 50% today.')+'</i></p>'}
+h+=day1.filter(function(x){return x.text}).map(entry).join('')+'</div>';
+var w=rated(recs(ago(6),tk)),prev=rated(recs(ago(13),ago(7)));h+='<div class="row"><h3>Weekly effort review</h3>';
+if(w.length<3)h+='<p>'+w.length+' rated so far. At least 3 are needed for a weekly average.</p>';else{
+var by={};w.forEach(function(x){(by[x.name]=by[x.name]||[]).push(x.effort)});var names=Object.keys(by),high=names.filter(function(n){return by[n].length>=3&&by[n].every(function(v){return v>=75})}),low=names.filter(function(n){return by[n].filter(function(v){return v<50}).length>=2});
+var text=recs(ago(6),tk).map(function(x){return x.text.toLowerCase()}),dis=[['phone',/phone|social|instagram|youtube|notification|scroll/],['tiredness',/tired|sleep|low energy|exhaust/],['noise or interruptions',/noise|interrupt|people/],['hunger',/hungry|hunger/]].map(function(c){return[c[0],text.filter(function(t){return c[1].test(t)}).length]}).filter(function(c){return c[1]>1}).sort(function(a,b){return b[1]-a[1]});
+h+='<p>Average: '+avg(w)+'% ('+w.length+' rated)<br>'+(prev.length<3?'Not enough ratings last week to compare.':'Change from last week: '+(avg(w)-avg(prev)>=0?'+':'')+(avg(w)-avg(prev))+' points ('+prev.length+' rated then)')+'<br>Consistently high: '+(high.map(esc).join(', ')||'none yet')+'<br>Repeatedly low: '+(low.map(esc).join(', ')||'none')+'<br>Mentioned more than once: '+(dis.map(function(c){return c[0]+' ('+c[1]+')'}).join(', ')||'nothing recurring')+'</p><p><i>'+(dis[0]?'This week, plan for '+dis[0][0]+' before you start.':low[0]?'Try a smaller first step for '+esc(low[0])+'.':'Keep rating honestly, and protect what is working.')+'</i></p>'}
+var all=Object.values(F()).sort(function(a,b){return b.at-a.at});
+return h+'</div><details><summary>All feedback ('+all.length+')</summary>'+all.map(entry).join('')+'</details>'};
+window.kzEffortLine=function(){var r=rated(recs(todayKey(),todayKey()));return r.length?'<p>Self-rated effort today: '+avg(r)+'% ('+r.length+' rated). This is separate from completion.</p>':''};
 })();
 </script>
 </body></html>
